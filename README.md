@@ -1,0 +1,43 @@
+# Cuarto en Claro
+
+Web local que detecta las estancias de una vivienda y su superficie a partir del plano, y recoge qué quieres para cada una. Funciona en el navegador, sin IA generativa, sin claves y sin enviar el archivo a ningún sitio.
+
+## Arranque
+
+Necesitas Node.js 22.20 o posterior.
+
+```bash
+npm install
+npm run dev
+```
+
+Abre <http://127.0.0.1:5173> y elige un PDF, JPG, PNG o WebP.
+
+## Cómo detecta
+
+1. Si el PDF contiene texto, lee los rótulos y las superficies tal como están escritos.
+2. Si es una foto, un PDF escaneado o un plano de CAD con letras dibujadas, reconoce el texto en el propio equipo. Es menos preciso: revisa el resultado.
+3. Compara la suma con la superficie útil declarada, si aparece.
+
+Todavía no calcula el ancho y el largo de las estancias ni lee bien la letra manuscrita. Los datos se pueden corregir a mano, pero no se guardan al recargar.
+
+## Elegir una estancia
+
+Pulsa «Diseñar» en una estancia para indicar su uso, su estilo y tus notas. Todo es opcional y se conserva hasta que recargas la página o cambias de plano. La app todavía no genera el diseño.
+
+## Specs
+
+Las specs de [OpenSpec](https://github.com/Fission-AI/OpenSpec) son la fuente de la verdad:
+
+- `openspec/specs`: lo que hace la app ahora.
+- `openspec/changes/confirmar-plano-cad`: prueba pendiente con un plano de CAD real.
+- `openspec/changes/mvp-plano-a-propuestas`: propuestas de diseño, aparcadas. Su código está en `aparcado/propuestas/`.
+
+## Comprobaciones
+
+```bash
+npm test
+npm run typecheck
+npm run specs
+npm run build
+```
