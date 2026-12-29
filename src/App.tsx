@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { datoQueFalta, ENCARGO_VACIO, resumir, type Encargo } from "./encargo";
 import { cuadra, formatoM2 as m2, sumar, type Estancia } from "./estancias";
 import { Ficha } from "./Ficha";
+import { escalaDeReferencia, formatoTamano, medir, SIN_MEDIDAS, type Medidas } from "./medidas";
 import { FORMATOS, leerPlano, type Plano } from "./leerPlano";
 import { Logo } from "./Logo";
 import { PlantaPortada } from "./PlantaPortada";
@@ -59,6 +60,7 @@ export function App() {
   const [activa, setActiva] = useState<number | null>(null);
   const [lectura, setLectura] = useState(0);
   const [encargos, setEncargos] = useState<Record<number, Encargo>>({});
+  const [medidas, setMedidas] = useState<Record<number, Medidas>>({});
   const [abierta, setAbierta] = useState<Abierta | null>(null);
   const [falta, setFalta] = useState<{ id: number; dato: keyof typeof FALTA } | null>(null);
   const anterior = useRef<Abierta | null>(null);
@@ -96,6 +98,7 @@ export function App() {
       setPlano(await leerPlano(archivo));
       setLectura(Date.now());
       setEncargos({});
+      setMedidas({});
       setFalta(null);
       setActiva(null);
       setAbierta(null);
@@ -118,6 +121,7 @@ export function App() {
   function quitar(id: number) {
     cambiar((l) => l.filter((e) => e.id !== id));
     setEncargos(({ [id]: _, ...resto }) => resto);
+    setMedidas(({ [id]: _, ...resto }) => resto);
   }
 
   function disenar(e: Estancia) {
@@ -169,6 +173,11 @@ export function App() {
     );
   }
 
+  const referencia = (id: number) => escalaDeReferencia(plano.estancias, medidas, id);
+  const tamano = (e: Estancia) => {
+    const t = medir(e, medidas[e.id] ?? SIN_MEDIDAS, referencia(e.id));
+    return t && formatoTamano(t);
+  };
   const mayor = Math.max(1, ...plano.estancias.map((e) => e.superficie ?? 0));
   return (
     <div className="casa" {...soltar}>
@@ -182,7 +191,9 @@ export function App() {
       {enFicha ? (
         <Ficha
           key={enFicha.id} plano={plano} estancia={enFicha} numero={indice + 1} encargo={encargos[enFicha.id] ?? ENCARGO_VACIO}
-          onCambio={(n) => setEncargos((v) => ({ ...v, [enFicha.id]: n }))} onVolver={() => history.back()}
+          onCambio={(n) => setEncargos((v) => ({ ...v, [enFicha.id]: n }))}
+          medidas={medidas[enFicha.id] ?? SIN_MEDIDAS} referencia={referencia(enFicha.id)}
+          onMedidas={(n) => setMedidas((v) => ({ ...v, [enFicha.id]: n }))} onVolver={() => history.back()}
         />
       ) : <main>
         <div className="plano">
@@ -227,6 +238,7 @@ export function App() {
                 </button>
                 <div className="detalles">
                   {e.rotulo && e.rotulo !== e.nombre && <small>En el plano: {e.rotulo}</small>}
+                  {tamano(e) && <small className="tamano-lista">{tamano(e)}</small>}
                   {encargos[e.id] && <small className="resumen">{resumir(encargos[e.id]!)}</small>}
                 </div>
                 <button type="button" className="disenar" aria-label={`Diseñar ${e.nombre || `estancia ${i + 1}`}`} onClick={() => disenar(e)}>Diseñar</button>

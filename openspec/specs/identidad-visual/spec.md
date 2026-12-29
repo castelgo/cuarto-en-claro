@@ -32,6 +32,10 @@ El sistema SHALL usar el amarillo como único color de acento, para representar 
 - **WHEN** el usuario elige un uso o un estilo
 - **THEN** la opción se vuelve amarilla y muestra además una marca, para no depender solo del color, sin moverse ni cambiar de tamaño
 
+#### Scenario: Estancia marcada en el plano
+- **WHEN** el usuario marca una estancia con el rectángulo
+- **THEN** la zona marcada se ve en amarillo translúcido, con el dibujo del plano legible debajo, y las puertas y ventanas se distinguen por su forma y no solo por su color
+
 ### Requirement: Logo
 La app SHALL identificarse con un logo vectorial: una habitación en planta con forma de C y su puerta abierta como un cuarto de círculo amarillo.
 

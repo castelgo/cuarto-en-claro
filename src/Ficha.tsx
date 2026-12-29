@@ -2,66 +2,37 @@ import { useEffect, useRef, useState } from "react";
 import { ESTILOS, MAX_NOTAS, usosPara, type Encargo } from "./encargo";
 import { formatoM2, type Estancia } from "./estancias";
 import type { Plano } from "./leerPlano";
+import { Marcador } from "./Marcador";
+import { medir, type Medidas } from "./medidas";
+import { Opcion } from "./Opcion";
+import { PanelMedidas } from "./PanelMedidas";
 
-const PROPORCION = 4 / 3;
-const entre = (n: number, max: number) => Math.max(0, Math.min(n, max));
-
-/** Los alrededores del rótulo. No se conoce el contorno de la estancia, así que la zona tiene un tamaño fijo. */
-function Zona({ plano, estancia, numero }: { plano: Plano; estancia: Estancia; numero: number }) {
-  const { posicion } = estancia;
-  if (!posicion) {
-    return (
-      <>
-        <div className="plano"><img src={plano.imagen} alt="Plano completo" /></div>
-        <p className="nota">Esta estancia no está señalada en el plano, así que lo ves completo.</p>
-      </>
-    );
-  }
-  const ancho = Math.min(plano.ancho, 0.4 * Math.max(plano.ancho, plano.alto));
-  const alto = ancho / PROPORCION;
-  const x = entre(posicion.x - ancho / 2, plano.ancho - ancho);
-  const y = entre(posicion.y - alto / 2, plano.alto - alto);
-  return (
-    <div className="plano ampliado" style={{ aspectRatio: PROPORCION }}>
-      <img
-        src={plano.imagen} alt={`Zona del plano alrededor de ${estancia.nombre}`}
-        style={{ width: `${(plano.ancho / ancho) * 100}%`, left: `${(-x / ancho) * 100}%`, top: `${(-y / alto) * 100}%` }}
-      />
-      <span
-        className="marca elegida" aria-hidden="true"
-        style={{ left: `${((posicion.x - x) / ancho) * 100}%`, top: `${((posicion.y - y) / alto) * 100}%` }}
-      >{numero}</span>
-    </div>
-  );
-}
-
-function Opcion({ tipo, nombre, descripcion, elegida, onCambio }: {
-  tipo: "checkbox" | "radio";
-  nombre: string;
-  descripcion?: string;
-  elegida: boolean;
-  onCambio: () => void;
-}) {
-  return (
-    <label className="opcion">
-      <input type={tipo} name={tipo === "radio" ? "estilo" : undefined} checked={elegida} onChange={onCambio} />
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
-      <span>{nombre}{descripcion && <small>{descripcion}</small>}</span>
-    </label>
-  );
-}
-
-export function Ficha({ plano, estancia, numero, encargo, onCambio, onVolver }: {
+export function Ficha({ plano, estancia, numero, encargo, onCambio, medidas, referencia, onMedidas, onVolver }: {
   plano: Plano;
   estancia: Estancia;
   numero: number;
   encargo: Encargo;
   onCambio: (e: Encargo) => void;
+  medidas: Medidas;
+  /** Escala del plano según las demás estancias marcadas. */
+  referencia: number | null;
+  onMedidas: (m: Medidas) => void;
   onVolver: () => void;
 }) {
   const titulo = useRef<HTMLHeadingElement>(null);
   // Si la estancia ha cambiado de nombre, los usos ya elegidos siguen a la vista para poder quitarlos.
   const [usos] = useState(() => [...new Set([...usosPara(estancia.nombre), ...encargo.usos])]);
+
+  const [editando, setEditando] = useState(false);
+  const [senalado, setSenalado] = useState<number | null>(null);
+  const tamano = medir(estancia, medidas, referencia);
+  const comunes = { estancia, medidas, tamano, referencia, senalado, onSenalar: setSenalado, onCambio: onMedidas };
+
+  function anadirHueco(m: Medidas) {
+    onMedidas(m);
+    setSenalado(m.huecos.at(-1)!.id);
+    if (m.rect) setEditando(true); // para poder arrastrarla a su sitio
+  }
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -74,15 +45,17 @@ export function Ficha({ plano, estancia, numero, encargo, onCambio, onVolver }: 
 
   return (
     <main className="ficha">
-      <div className="lateral">
+      <div className="cabecera">
         <button type="button" className="boton claro" onClick={onVolver}>Volver al plano</button>
-        <Zona plano={plano} estancia={estancia} numero={numero} />
-      </div>
-      <section aria-labelledby="t-ficha">
         <h2 id="t-ficha" ref={titulo} tabIndex={-1}>{estancia.nombre}</h2>
         <p className="suma"><strong>{formatoM2(estancia.superficie ?? 0)}</strong></p>
         <p className="alcance">Cuenta qué quieres para esta estancia. La app lo recoge, pero todavía no genera el diseño. Se borra al recargar la página.</p>
-
+      </div>
+      <div className="lateral">
+        <Marcador {...comunes} plano={plano} numero={numero} editando={editando} onEditar={setEditando} />
+        <PanelMedidas {...comunes} onAnadir={anadirHueco} />
+      </div>
+      <section aria-labelledby="t-ficha">
         <fieldset>
           <legend>¿Para qué la usarás?</legend>
           <p className="ayuda">Elige todos los que quieras.</p>

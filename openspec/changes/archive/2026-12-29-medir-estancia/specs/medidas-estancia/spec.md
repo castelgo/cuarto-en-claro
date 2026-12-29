@@ -1,0 +1,119 @@
+# Spec Delta
+
+## Purpose
+
+Permite conocer el ancho y el largo aproximados de cada estancia y dónde están sus puertas y ventanas, para saber qué cabe en ella.
+
+## ADDED Requirements
+
+### Requirement: Marcar la estancia en el plano
+El sistema SHALL permitir ajustar un rectángulo sobre el plano hasta que coincida con las paredes interiores de la estancia, con ratón, con el dedo o con el teclado.
+
+#### Scenario: Empezar a marcar
+- **WHEN** el usuario pulsa «Marcar en el plano» en la ficha de una estancia detectada
+- **THEN** aparece un rectángulo alrededor de su rótulo, con lados y esquinas que se pueden mover
+
+#### Scenario: Ajustar con el teclado
+- **WHEN** el usuario lleva el foco a un lado del rectángulo y pulsa las flechas
+- **THEN** ese lado se mueve poco a poco
+
+#### Scenario: Estancia mayor que la zona ampliada
+- **WHEN** la estancia no cabe en la zona visible del plano
+- **THEN** el usuario puede alejar la vista hasta ver el plano completo y seguir ajustando
+
+#### Scenario: Estancia sin posición
+- **WHEN** la estancia se añadió a mano y no está señalada en el plano
+- **THEN** el rectángulo aparece en el centro del plano y se puede llevar a su sitio
+
+### Requirement: Cálculo de ancho y largo
+El sistema SHALL calcular el ancho y el largo de una estancia rectangular a partir de las proporciones del rectángulo y de su superficie, y MUST indicar que son aproximados.
+
+#### Scenario: Dormitorio rectangular
+- **WHEN** el usuario ajusta el rectángulo a un dormitorio de 8,00 m² el doble de largo que de ancho
+- **THEN** la ficha muestra unos 2,00 × 4,00 m y los identifica como aproximados
+
+#### Scenario: Ajuste en curso
+- **WHEN** el usuario mueve un lado del rectángulo
+- **THEN** las medidas se actualizan al momento
+
+#### Scenario: Superficie corregida
+- **WHEN** el usuario corrige la superficie de una estancia con medidas calculadas
+- **THEN** las medidas se calculan de nuevo
+
+### Requirement: Estancias que no son un rectángulo
+El sistema SHALL permitir indicar que una estancia tiene forma de L o entrantes. En ese caso MUST calcular sus medidas máximas con la escala de las estancias rectangulares ya marcadas, y no con su superficie.
+
+#### Scenario: Hay otras estancias marcadas
+- **WHEN** el usuario indica que el dormitorio 1 tiene forma de L y ya ha marcado una estancia rectangular
+- **THEN** la ficha muestra el ancho y el largo máximos según la escala de esa otra estancia
+
+#### Scenario: No hay ninguna marcada
+- **WHEN** no se ha marcado ninguna estancia rectangular
+- **THEN** la ficha calcula las medidas con la superficie, avisa de que pueden quedar cortas y recomienda marcar antes una rectangular
+
+### Requirement: Contraste entre estancias
+El sistema SHALL comparar la escala que resulta de cada estancia rectangular con la de las demás ya marcadas y avisar si se aparta más de un 4 %.
+
+#### Scenario: Estancia que no encaja
+- **WHEN** la escala de una estancia se aparta más de un 4 % de la de las otras
+- **THEN** la ficha pide revisar el rectángulo o indicar que la estancia no es rectangular, sin impedir continuar
+
+#### Scenario: Primera estancia
+- **WHEN** solo se ha marcado una estancia
+- **THEN** no se muestra ningún aviso de contraste
+
+### Requirement: Medidas escritas a mano
+El sistema SHALL permitir escribir el ancho y el largo, con o sin rectángulo, y dar prioridad a lo escrito sobre lo calculado.
+
+#### Scenario: Corregir una medida
+- **WHEN** el usuario escribe un ancho de 3,20 m
+- **THEN** se conserva ese valor, el largo no cambia y las medidas dejan de presentarse como calculadas
+
+#### Scenario: Volver a lo calculado
+- **WHEN** el usuario mueve el rectángulo o elige usar las medidas del plano después de escribirlas
+- **THEN** la ficha vuelve a mostrar las calculadas
+
+#### Scenario: Medidas que no cuadran
+- **WHEN** el ancho por el largo de una estancia rectangular se aparta más de un 5 % de su superficie
+- **THEN** la ficha muestra ambas superficies y pide revisarlas, sin impedir continuar
+
+### Requirement: Puertas y ventanas
+El sistema SHALL permitir añadir puertas y ventanas a las paredes de una estancia con medidas, y cambiar su pared, su posición y su ancho, o quitarlas.
+
+#### Scenario: Añadir una puerta
+- **WHEN** el usuario pulsa «Añadir puerta»
+- **THEN** aparece una puerta de 0,80 m en una pared, en la lista y sobre el rectángulo si la estancia está marcada
+
+#### Scenario: Mover sobre el plano
+- **WHEN** el usuario arrastra una ventana por el borde del rectángulo
+- **THEN** la ventana sigue el borde, puede pasar a otra pared y la lista se actualiza
+
+#### Scenario: Sin rectángulo
+- **WHEN** la estancia solo tiene medidas escritas a mano
+- **THEN** el usuario coloca puertas y ventanas eligiendo en la lista la pared, según se ve en el plano, y la distancia a la esquina
+
+#### Scenario: No cabe
+- **WHEN** una puerta o ventana es más ancha que su pared o se solapa con otra
+- **THEN** la ficha indica cuál es y qué ocurre, sin quitarla
+
+### Requirement: Conservación de las medidas
+El sistema SHALL conservar por separado las medidas, puertas y ventanas de cada estancia mientras la página esté abierta, sin enviarlas fuera del equipo del usuario.
+
+#### Scenario: Volver a la ficha
+- **WHEN** el usuario mide una estancia, vuelve al plano y abre otra vez su ficha
+- **THEN** encuentra el rectángulo, las medidas, las puertas y las ventanas
+
+#### Scenario: Plano nuevo o recarga
+- **WHEN** el usuario lee otro plano o recarga la página
+- **THEN** las medidas anteriores no se conservan
+
+### Requirement: Medidas en la lista
+El sistema SHALL mostrar en la lista el ancho y el largo de las estancias que ya los tienen.
+
+#### Scenario: Estancia medida
+- **WHEN** el usuario vuelve al plano tras medir una estancia
+- **THEN** su fila muestra el ancho y el largo
+
+#### Scenario: Estancia sin medir
+- **WHEN** una estancia no tiene medidas
+- **THEN** su fila no muestra ninguna y se puede seguir diseñando

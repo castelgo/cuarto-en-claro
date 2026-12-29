@@ -19,11 +19,18 @@ Abre <http://127.0.0.1:5173> y elige un PDF, JPG, PNG o WebP.
 2. Si es una foto, un PDF escaneado o un plano de CAD con letras dibujadas, reconoce el texto en el propio equipo. Es menos preciso: revisa el resultado.
 3. Compara la suma con la superficie útil declarada, si aparece.
 
-Todavía no calcula el ancho y el largo de las estancias ni lee bien la letra manuscrita. Los datos se pueden corregir a mano, pero no se guardan al recargar.
+Todavía no lee bien la letra manuscrita ni las cotas. Los datos se pueden corregir a mano, pero no se guardan al recargar.
 
 ## Elegir una estancia
 
 Pulsa «Diseñar» en una estancia para indicar su uso, su estilo y tus notas. Todo es opcional y se conserva hasta que recargas la página o cambias de plano. La app todavía no genera el diseño.
+
+## Medir una estancia
+
+En la ficha, pulsa «Marcar en el plano» y ajusta el rectángulo a las paredes interiores. El ancho y el largo se calculan con los m² y son aproximados; también puedes escribirlos.
+
+- Empieza por una estancia rectangular. Si otra tiene forma de L, indícalo y se medirá con la escala de las que ya hayas marcado.
+- Las puertas y ventanas se arrastran por el borde o se colocan desde la lista.
 
 ## Specs
 
