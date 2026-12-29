@@ -1,0 +1,50 @@
+/* Cabe entero en la ventana, con sus botones. */
+.ampliado { overflow: hidden; max-width: max(18rem, calc((100vh - 12rem) * var(--proporcion))); }
+.ampliado img { position: absolute; max-width: none; border-radius: 0; user-select: none; }
+.ampliado .marca { display: grid; place-items: center; cursor: default; translate: calc(-100% - 3.6vw) -50%; }
+.cuarto { position: absolute; pointer-events: none; }
+.cuarto > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cuarto polygon { fill: none; stroke: var(--tinta); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.cuarto .suelo { fill: rgb(255 221 87 / 0.35); stroke: none; }
+.cuarto button { position: absolute; pointer-events: auto; padding: 0; border: 0; background: none; touch-action: none; }
+.cuarto .interior { inset: 0; cursor: move; }
+/* Zona táctil amplia; el punto visible queda fuera de la pared para no tapar puertas ni ventanas. */
+.tirador { width: 2.2rem; height: 2.2rem; }
+.tirador::after { content: ""; position: absolute; inset: 0; margin: auto; width: 0.85rem; height: 0.85rem; border: 2px solid var(--tinta); border-radius: 50%; background: var(--blanco); }
+.tirador:hover::after, .tirador:focus-visible::after { background: var(--luz); }
+.cuarto .tirador:focus-visible { outline: 0; }
+.tirador:focus-visible::after { box-shadow: 0 0 0 3px var(--blanco), 0 0 0 5px var(--tinta); }
+.tirador.arriba { top: -1.95rem; left: calc(50% - 1.1rem); cursor: ns-resize; }
+.tirador.abajo { bottom: -1.95rem; left: calc(50% - 1.1rem); cursor: ns-resize; }
+.tirador.izquierda { left: -1.95rem; top: calc(50% - 1.1rem); cursor: ew-resize; }
+.tirador.derecha { right: -1.95rem; top: calc(50% - 1.1rem); cursor: ew-resize; }
+.tirador.arriba.izquierda, .tirador.arriba.derecha { top: -1.5rem; cursor: nesw-resize; }
+.tirador.abajo.izquierda, .tirador.abajo.derecha { top: auto; bottom: -1.5rem; cursor: nwse-resize; }
+.tirador.arriba.izquierda, .tirador.abajo.izquierda { left: -1.5rem; }
+.tirador.arriba.derecha, .tirador.abajo.derecha { left: auto; right: -1.5rem; }
+.tirador.arriba.izquierda { cursor: nwse-resize; }
+.tirador.abajo.izquierda { cursor: nesw-resize; }
+/* Esquina interior de una estancia en L. */
+.tirador.arriba-izquierda, .tirador.abajo-derecha { cursor: nwse-resize; }
+.tirador.arriba-derecha, .tirador.abajo-izquierda { cursor: nesw-resize; }
+/* La puerta lleva el arco de apertura; la ventana, una línea doble. */
+.cuarto .hueco { z-index: 1; border: 1.5px solid var(--tinta); background: var(--blanco); color: inherit; opacity: 1; }
+.editando .hueco { cursor: grab; }
+.hueco.senalado { background: var(--luz); }
+.hueco.arriba, .hueco.abajo { height: 0.6rem; }
+.hueco.izquierda, .hueco.derecha { width: 0.6rem; }
+.hueco.arriba { top: -0.35rem; }
+.hueco.abajo { bottom: -0.35rem; }
+.hueco.izquierda { left: -0.35rem; }
+.hueco.derecha { right: -0.35rem; }
+.hueco::before { content: ""; position: absolute; inset: -0.6rem; }
+.hueco::after { content: ""; position: absolute; pointer-events: none; }
+.ventana.arriba::after, .ventana.abajo::after { inset: calc(50% - 0.75px) 0 auto; border-top: 1.5px solid var(--tinta); }
+.ventana.izquierda::after, .ventana.derecha::after { inset: 0 auto 0 calc(50% - 0.75px); border-left: 1.5px solid var(--tinta); }
+.puerta::after { aspect-ratio: 1; border: 1.5px solid var(--tinta); }
+.puerta.arriba::after { top: 100%; left: 0; width: 100%; border-width: 0 1.5px 1.5px; border-right-width: 1.5px; border-radius: 0 0 100% 0; }
+.puerta.abajo::after { bottom: 100%; left: 0; width: 100%; border-width: 1.5px 1.5px 0; border-radius: 0 100% 0 0; }
+.puerta.izquierda::after { left: 100%; top: 0; height: 100%; border-width: 1.5px 1.5px 1.5px 0; border-radius: 0 0 100% 0; }
+.puerta.derecha::after { right: 100%; top: 0; height: 100%; border-width: 1.5px 0 1.5px 1.5px; border-radius: 0 0 0 100%; }
+.acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+.acciones .boton { padding: 0.5rem 1rem; }

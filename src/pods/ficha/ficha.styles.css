@@ -1,0 +1,23 @@
+.casa .ficha { grid-template-rows: auto 1fr; row-gap: 0; }
+.lateral { grid-area: 1 / 1 / 3 / 2; }
+.cabecera { grid-column: 2; }
+.ficha > section { padding-top: 0; }
+.lateral .plano { position: relative; top: 0; }
+.ficha h2 { overflow-wrap: anywhere; }
+.ficha h2:focus { outline: 0; }
+.alcance { margin-top: 0.8rem; color: var(--gris); }
+fieldset { min-width: 0; margin: 2rem 0 0; padding: 0; border: 0; }
+legend, .notas label { display: block; padding: 0; font-size: 1.15rem; font-weight: 550; }
+.ayuda { font-size: 0.9rem; color: var(--gris); }
+.usos { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.7rem; }
+.estilos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 0.5rem; margin-top: 0.7rem; }
+.notas { margin-top: 2rem; }
+.notas textarea { display: block; width: 100%; margin: 0.7rem 0 0.3rem; padding: 0.7rem 0.8rem; border: 1px solid var(--linea); border-radius: 0.6rem; resize: vertical; }
+.notas textarea::placeholder { color: var(--gris); }
+.notas textarea:focus { outline: 2px solid var(--tinta); outline-offset: -1px; }
+.final { margin-top: 1.5rem; }
+@media (max-width: 60rem) {
+  .casa .ficha { grid-template-rows: none; }
+  .lateral, .cabecera { grid-area: auto; }
+  .lateral { margin-top: 1.2rem; }
+}

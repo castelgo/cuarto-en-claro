@@ -1,0 +1,57 @@
+---
+name: buenas-practicas
+description: Buenas prácticas de código de Cuarto en Claro. Úsala siempre antes de crear, mover, dividir o modificar código en src/ (componentes, hooks, lógica, estilos o pruebas), también al implementar un cambio de OpenSpec, y al revisar código.
+---
+
+# Buenas prácticas de Cuarto en Claro
+
+Cada sección es un tema. Para ampliar la skill, añade una sección nueva o una regla a la que corresponda.
+
+## Estructura
+
+Sigue la [guía de Lemoncode](https://github.com/Lemoncode/lemon-front-estructura/blob/main/guia/guia-lemon-front.md), con las excepciones acordadas que se indican abajo.
+
+| Carpeta | Qué va dentro | Puede importar de |
+|---|---|---|
+| `src/app.tsx` | Proveedores y elección de pantalla | todas |
+| `src/pods/<pantalla>/` | Una pantalla, con sus piezas en `components/` | `core`, `common-app` |
+| `src/layout/` | Armazones: cabecera, ruta, portada | `core`, `common-app` |
+| `src/core/` | Lo transversal con estado: `router`, `trabajo`, `theme` | `common-app` |
+| `src/common-app/` | El dominio (`estancias`, `encargos`, `medidas`, `planos`) y componentes que usan varias pantallas | solo `common-app`, sin ciclos |
+
+- Un pod no importa de otro. Si dos necesitan lo mismo, súbelo a `common-app`.
+- Lo nuevo nace en el pod que lo usa y solo sube cuando lo necesita alguien más.
+- Entre carpetas se importa con `@/` y a través de su `index.ts`. Dentro de la misma carpeta, con ruta relativa. Los `.css` se importan directamente.
+- El `index.ts` exporta solo lo que se usa desde fuera.
+
+Excepciones a la guía:
+
+- No hay `scenes/`: `app.tsx` elige la pantalla. Créala si aparecen más rutas o combinaciones de layout y pods.
+- No hay `common/`: créala cuando haya código genérico, ajeno al dominio, que compartir.
+- Un `.container` solo se crea si aporta algo (foco, navegación, adaptar datos). Si solo pasaría props, el componente usa los hooks directamente, como en `pods/portada`.
+
+## Nombres
+
+- Carpetas y archivos en minúsculas y con guiones: `dominio.tipo.ts`, en singular.
+- Tipos: `.model.ts` (tipos y constantes del dominio), `.vm.ts` (tipos propios de una pantalla), `.business.ts` (lógica sin React), `.api.ts` (almacenamiento o red), `.hook.ts`, `.context.tsx`, `.layout.tsx`, `.container.tsx`, `.component.tsx`, `.styles.css`, `.spec.ts`.
+- Código y textos en español. Los identificadores van sin tildes ni eñes (`anadirHueco`).
+- Las funciones locales que atienden eventos se llaman `handleX` y las props que los comunican, `onX`.
+
+## Componentes y lógica
+
+- Los cálculos y las reglas van en `.business.ts`, como funciones puras y sin React.
+- Un `.component` pinta y avisa por props; el estado compartido se lee con `useTrabajo` y `useRouter`.
+- Si un archivo mezcla responsabilidades, divídelo por responsabilidad, no por número de líneas.
+
+## Estilos
+
+- Cada componente importa su `.styles.css`. En `core/theme` solo van las variables, los estilos base y las clases que usa toda la app (`.boton`, `.aviso`).
+- Los colores del tema salen de las variables de `core/theme/theme.styles.css`.
+- Las reglas `@media` van al final de su archivo, para que ganen a las anteriores.
+
+## Pruebas y cierre
+
+- La lógica nueva o corregida lleva su prueba en un `.spec.ts` junto al código.
+- Todo cambio de comportamiento o de aspecto se refleja en las specs de OpenSpec en el mismo trabajo.
+- Antes de dar algo por terminado: `npm run typecheck`, `npm test`, `npm run specs` y `npm run build`. Si cambia la interfaz, compruébala también en el navegador.
+- Si cambia la estructura, actualiza esta skill y el apartado «Estructura del código» de `README.md`.

@@ -1,0 +1,8 @@
+.ruta { padding: 0 clamp(1.25rem, 3vw, 2.5rem) 0.8rem; font-size: 0.95rem; }
+.ruta ol { display: flex; margin: 0; padding: 0; list-style: none; }
+.ruta li { display: flex; align-items: center; flex: none; }
+.ruta li:last-child { flex: 0 1 auto; min-width: 0; }
+.ruta li + li::before { content: ""; flex: none; width: 0.4rem; height: 0.4rem; margin: 0 0.75rem 0 0.55rem; border: solid var(--gris); border-width: 1.5px 1.5px 0 0; rotate: 45deg; }
+.ruta a { padding: 0.25rem 0; color: var(--gris); text-decoration: none; }
+.ruta a:hover { color: var(--tinta); text-decoration: underline; text-underline-offset: 0.25em; }
+.ruta span { overflow: hidden; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }

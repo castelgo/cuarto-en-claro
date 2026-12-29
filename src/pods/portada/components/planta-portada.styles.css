@@ -1,0 +1,7 @@
+.planta-portada { display: block; width: 100%; stroke: var(--tinta); stroke-width: 3; fill: none; stroke-linejoin: round; }
+.planta-portada rect { fill: var(--blanco); }
+.planta-portada rect:nth-of-type(3) { fill: var(--luz); }
+.planta-portada .hueco { stroke: var(--blanco); stroke-width: 6; }
+.planta-portada .ventana { stroke-width: 1.5; }
+.planta-portada.leyendo rect { fill: var(--blanco); animation: encender 2.1s infinite; }
+@keyframes encender { 0%, 45% { fill: var(--blanco); } 10%, 28% { fill: var(--luz); } }

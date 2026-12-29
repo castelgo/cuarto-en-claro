@@ -1,0 +1,10 @@
+.opcion { position: relative; display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.55rem 0.8rem; border: 1px solid var(--linea); border-radius: 0.6rem; font-weight: 550; line-height: 1.35; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.opcion input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.opcion svg { flex: none; width: 1.1rem; height: 1.1rem; margin-top: 0.12rem; border: 1px solid var(--gris); border-radius: 0.25rem; fill: none; stroke: transparent; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.opcion [type="radio"] + svg { border-radius: 50%; }
+.opcion small { font-weight: 400; }
+.opcion:hover { border-color: var(--tinta); }
+.opcion:has(:checked) { background: var(--luz); border-color: var(--luz); }
+.opcion:has(:checked) svg { border-color: var(--tinta); stroke: var(--tinta); }
+.opcion:has(:checked) small { color: var(--tinta); }
+.opcion:has(:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 2px; }

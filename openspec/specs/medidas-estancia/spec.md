@@ -26,7 +26,7 @@ El sistema SHALL permitir ajustar un rectángulo sobre el plano hasta que coinci
 - **THEN** el rectángulo aparece en el centro del plano y se puede llevar a su sitio
 
 ### Requirement: Cálculo de ancho y largo
-El sistema SHALL calcular el ancho y el largo de una estancia marcada con la escala que dan las cotas del plano. Si el plano no tiene cotas legibles, SHALL calcularlos con las proporciones del rectángulo y la superficie. En ambos casos MUST indicar que son aproximados.
+El sistema SHALL calcular el ancho y el largo de una estancia marcada con la escala que dan las cotas del plano. Si el plano no tiene cotas legibles, SHALL calcularlos con las proporciones de la forma marcada y la superficie. En ambos casos MUST indicar que son aproximados.
 
 #### Scenario: Dormitorio rectangular
 - **WHEN** el plano no tiene cotas y el usuario ajusta el rectángulo a un dormitorio de 8,00 m² el doble de largo que de ancho
@@ -41,14 +41,18 @@ El sistema SHALL calcular el ancho y el largo de una estancia marcada con la esc
 - **THEN** las medidas se calculan de nuevo
 
 #### Scenario: Estancia sin cotas propias
-- **WHEN** el plano tiene cotas, pero ninguna del distribuidor, y el usuario lo marca con el rectángulo
+- **WHEN** el plano tiene cotas, pero ninguna de una estancia, y el usuario la marca en el plano
 - **THEN** su ancho y su largo se calculan con la escala de las cotas, sin depender de su superficie ni de otras estancias marcadas
 
+#### Scenario: Estancia en L sin cotas
+- **WHEN** el plano no tiene cotas y el usuario ajusta la L a una estancia con superficie
+- **THEN** el ancho y el largo máximos se calculan con la superficie de la L, sin necesitar otra estancia marcada
+
 ### Requirement: Estancias que no son un rectángulo
-El sistema SHALL permitir indicar que una estancia tiene forma de L o entrantes. En ese caso MUST calcular sus medidas máximas con la escala de las cotas o, si no las hay, con la de las estancias rectangulares ya marcadas, y no con su superficie.
+Cuando una estancia tiene otra forma, distinta del rectángulo y de la L, el sistema MUST calcular sus medidas máximas con la escala de las cotas o, si no las hay, con la de las estancias rectangulares ya marcadas, y no con su superficie.
 
 #### Scenario: Hay otras estancias marcadas
-- **WHEN** el usuario indica que el dormitorio 1 tiene forma de L y ya ha marcado una estancia rectangular
+- **WHEN** el usuario indica que el dormitorio 1 tiene otra forma y ya ha marcado una estancia rectangular
 - **THEN** la ficha muestra el ancho y el largo máximos según la escala de esa otra estancia
 
 #### Scenario: No hay ninguna marcada
@@ -56,11 +60,11 @@ El sistema SHALL permitir indicar que una estancia tiene forma de L o entrantes.
 - **THEN** la ficha calcula las medidas con la superficie, avisa de que pueden quedar cortas y recomienda marcar antes una rectangular
 
 ### Requirement: Contraste entre estancias
-El sistema SHALL comparar la escala que resulta de cada estancia rectangular con la de las cotas o, si no las hay, con la de las demás ya marcadas, y avisar si se aparta más de un 4 %.
+El sistema SHALL comparar la escala que resulta de cada estancia rectangular o en L con la de las cotas o, si no las hay, con la de las demás rectangulares ya marcadas, y avisar si se aparta más de un 4 %.
 
 #### Scenario: Estancia que no encaja
 - **WHEN** la escala de una estancia se aparta más de un 4 % de la escala de referencia
-- **THEN** la ficha pide revisar el rectángulo o indicar que la estancia no es rectangular, sin impedir continuar
+- **THEN** la ficha pide revisar lo marcado o indicar otra forma, sin impedir continuar
 
 #### Scenario: Primera estancia
 - **WHEN** el plano no tiene cotas legibles y solo se ha marcado una estancia
@@ -78,11 +82,15 @@ El sistema SHALL permitir escribir el ancho y el largo, con o sin rectángulo, y
 - **THEN** la ficha vuelve a mostrar las calculadas
 
 #### Scenario: Medidas que no cuadran
-- **WHEN** el ancho por el largo de una estancia rectangular se aparta más de un 5 % de su superficie
+- **WHEN** la superficie que dan las medidas de una estancia rectangular o en L se aparta más de un 5 % de su superficie
 - **THEN** la ficha muestra ambas superficies y pide revisarlas, sin impedir continuar
 
+#### Scenario: Corregir una estancia en L
+- **WHEN** el usuario escribe otro ancho en una estancia en L
+- **THEN** cambia el ancho máximo y el entrante conserva sus metros
+
 ### Requirement: Puertas y ventanas
-El sistema SHALL permitir añadir puertas y ventanas a las paredes de una estancia con medidas, y cambiar su pared, su posición y su ancho, o quitarlas.
+El sistema SHALL permitir añadir puertas y ventanas a las paredes de una estancia con medidas, incluidas las del entrante si tiene forma de L, y cambiar su pared, su posición y su ancho, o quitarlas.
 
 #### Scenario: Añadir una puerta
 - **WHEN** el usuario pulsa «Añadir puerta»
@@ -100,8 +108,12 @@ El sistema SHALL permitir añadir puertas y ventanas a las paredes de una estanc
 - **WHEN** una puerta o ventana es más ancha que su pared o se solapa con otra
 - **THEN** la ficha indica cuál es y qué ocurre, sin quitarla
 
+#### Scenario: Pared del entrante
+- **WHEN** el usuario arrastra una puerta hasta una pared del entrante o la elige en la lista
+- **THEN** la puerta queda en esa pared y su distancia se mide desde el inicio de ella
+
 ### Requirement: Conservación de las medidas
-El sistema SHALL conservar por separado las medidas, puertas y ventanas de cada estancia mientras la página esté abierta, sin enviarlas fuera del equipo del usuario.
+El sistema SHALL conservar por separado las medidas, puertas y ventanas de cada estancia en su navegador, sin enviarlas fuera del equipo del usuario.
 
 #### Scenario: Volver a la ficha
 - **WHEN** el usuario mide una estancia, vuelve al plano y abre otra vez su ficha
@@ -109,14 +121,14 @@ El sistema SHALL conservar por separado las medidas, puertas y ventanas de cada 
 
 #### Scenario: Plano nuevo o recarga
 - **WHEN** el usuario lee otro plano o recarga la página
-- **THEN** las medidas anteriores no se conservan
+- **THEN** al recargar, todo lo medido se conserva; al leer otro plano, no
 
 ### Requirement: Medidas en la lista
 El sistema SHALL mostrar en la lista el ancho y el largo de las estancias que ya los tienen.
 
 #### Scenario: Estancia medida
 - **WHEN** el usuario vuelve al plano tras medir una estancia
-- **THEN** su fila muestra el ancho y el largo
+- **THEN** su fila muestra el ancho y el largo, e indica si tiene forma de L
 
 #### Scenario: Estancia sin medir
 - **WHEN** una estancia no tiene medidas
@@ -150,10 +162,10 @@ El sistema SHALL proponer el ancho, el largo y el rectángulo de cada estancia q
 
 #### Scenario: Estancia que no es un rectángulo
 - **WHEN** el ancho por el largo de las cotas supera en más de un 5 % la superficie de la estancia
-- **THEN** la estancia queda indicada como no rectangular, con sus medidas como máximas
+- **THEN** la estancia queda en L si se puede deducir su entrante y, si no, con otra forma; en ambos casos sus medidas son las máximas
 
 #### Scenario: Cotas que no cubren la estancia
-- **WHEN** el ancho por el largo de las cotas queda más de un 5 % por debajo de la superficie, como en un dormitorio de 11,50 m² con cotas de 3,20 y 3,25 m
+- **WHEN** el ancho por el largo de las cotas queda más de un 5 % por debajo de la superficie y los muros no permiten completarla
 - **THEN** la ficha avisa de que falta una parte por medir y pide ampliar el rectángulo
 
 #### Scenario: Corrección del usuario
@@ -161,5 +173,70 @@ El sistema SHALL proponer el ancho, el largo y el rectángulo de cada estancia q
 - **THEN** prevalece lo que ha indicado, y puede volver a las cotas
 
 #### Scenario: Estancia sin cotas
-- **WHEN** a una estancia le falta una de las dos cotas
+- **WHEN** a una estancia le falta una de las dos cotas y los muros no permiten deducir su forma
 - **THEN** no se le propone ninguna medida y se puede marcar en el plano
+
+#### Scenario: Entrante deducido
+- **WHEN** el salón de 23,00 m² tiene cotas de 4,39 y 6,20 m y otra horizontal de 3,34 m
+- **THEN** aparece en L, con un entrante de unos 1,05 × 4,10 m arriba a la izquierda, sin cubrir el dormitorio 3
+
+#### Scenario: Parte sin acotar
+- **WHEN** el dormitorio 1, de 11,50 m², tiene cotas de 3,20 y 3,25 m, y junto a una esquina hay un único espacio cerrado por muros que aporta los m² que faltan
+- **THEN** aparece en L, de unos 3,20 × 4,00 m, con el paso de entrada incluido, e indica que procede de las cotas y los muros
+
+#### Scenario: Bloque macizo en una esquina
+- **WHEN** las cotas del baño 1 dan más m² de los que tiene y los muros muestran una L de ese mismo ancho y largo
+- **THEN** aparece en L, con el bloque macizo fuera, e indica que procede de las cotas y los muros
+
+#### Scenario: Entrante dudoso
+- **WHEN** las cotas y la superficie no señalan una única posición para el entrante
+- **THEN** no se propone ninguno y el usuario puede elegir «En L» y colocarlo
+
+### Requirement: Forma de la estancia
+El sistema SHALL permitir indicar si una estancia es un rectángulo, tiene forma de L o tiene otra forma. Una estancia en L MUST mostrarse en el plano sin cubrir la esquina que no le pertenece.
+
+#### Scenario: Elegir la forma de L
+- **WHEN** el usuario elige «En L» en una estancia marcada como rectángulo
+- **THEN** el plano muestra la L con un entrante en una esquina, y la ficha permite cambiar de esquina
+
+#### Scenario: Ajustar el entrante
+- **WHEN** el usuario mueve los lados o la esquina del entrante con el ratón, el dedo o las flechas del teclado
+- **THEN** el contorno y las medidas del entrante se actualizan al momento, sin mover las paredes exteriores
+
+#### Scenario: Escribir el entrante
+- **WHEN** el usuario escribe el ancho o el largo del entrante
+- **THEN** se conserva ese valor y el plano, si la estancia está marcada, lo refleja
+
+#### Scenario: Volver al rectángulo
+- **WHEN** el usuario elige «Rectángulo» en una estancia en L
+- **THEN** desaparece el entrante, se conservan las medidas máximas y sus puertas y ventanas pasan a las paredes exteriores
+
+### Requirement: Muros del dibujo
+El sistema SHALL reconocer en el dibujo los muros y pilares con relleno oscuro o gris medio, sin IA ni envío de datos. La estancia marcada MUST NOT cubrirlos, y el entrante propuesto por las cotas SHALL acabar en la cara del muro más cercano.
+
+#### Scenario: Pilar en una esquina
+- **WHEN** el salón tiene un pilar en una esquina
+- **THEN** la zona de la estancia rodea el pilar y no lo cubre
+
+#### Scenario: Pared entre estancias
+- **WHEN** las cotas y los m² sitúan el borde del entrante dentro de la pared que separa el salón del dormitorio 3
+- **THEN** el entrante llega hasta la cara de la pared que da al salón y sus medidas lo reflejan
+
+#### Scenario: Muros que no se reconocen
+- **WHEN** los muros están dibujados solo con líneas o con un relleno claro
+- **THEN** la estancia se muestra con la forma marcada y todo lo demás funciona igual
+
+#### Scenario: Plano guardado antes
+- **WHEN** el usuario abre un trabajo guardado sin los muros o con un análisis anterior
+- **THEN** se analizan en la imagen guardada, sin perder lo que haya corregido
+
+### Requirement: Estancias sin cotas deducidas de los muros
+En un plano con cotas, el sistema SHALL proponer la forma de cada estancia sin cotas propias cuando haya una única, rectangular o en L, que rodee su rótulo, esté cerrada por muros con huecos de puerta y dé su superficie con un margen del 5 %. MUST indicar que procede de los muros y permitir corregirla.
+
+#### Scenario: Distribuidor con recibidor
+- **WHEN** el distribuidor de 6,85 m² no tiene cotas y sus muros forman un pasillo y un recibidor
+- **THEN** aparece marcado en L con ambas partes, con su ancho y su largo, e indica que procede de los muros
+
+#### Scenario: Forma dudosa
+- **WHEN** ninguna forma da la superficie, o la dan varias distintas
+- **THEN** no se propone ninguna y el usuario puede marcar la estancia en el plano

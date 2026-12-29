@@ -19,11 +19,11 @@ Abre <http://127.0.0.1:5173> y elige un PDF, JPG, PNG o WebP.
 2. Si es una foto, un PDF escaneado o un plano de CAD con letras dibujadas, reconoce el texto en el propio equipo. Es menos preciso: revisa el resultado.
 3. Compara la suma con la superficie útil declarada, si aparece.
 
-Todavía no lee bien la letra manuscrita, ni las cotas de fotos y PDF escaneados. Los datos se pueden corregir a mano, pero no se guardan al recargar.
+Todavía no lee bien la letra manuscrita, ni las cotas de fotos y PDF escaneados. Los datos se pueden corregir a mano.
 
 ## Elegir una estancia
 
-Pulsa «Diseñar» en una estancia para indicar su uso, su estilo y tus notas. Todo es opcional y se conserva hasta que recargas la página o cambias de plano. La app todavía no genera el diseño.
+Pulsa «Diseñar» en una estancia para indicar su uso, su estilo y tus notas. Todo es opcional. La app todavía no genera el diseño.
 
 ## Medir una estancia
 
@@ -33,8 +33,16 @@ Si no, o si a una estancia le faltan cotas:
 
 En la ficha, pulsa «Marcar en el plano» y ajusta el rectángulo a las paredes interiores. El ancho y el largo se calculan con los m² y son aproximados; también puedes escribirlos.
 
-- Si el plano no tiene cotas, empieza por una estancia rectangular. Si otra tiene forma de L, indícalo y se medirá con la escala de las que ya hayas marcado.
+- Si el plano no tiene cotas, empieza por una estancia rectangular. Si alguna tiene otra forma, indícalo y se medirá con la escala de las que ya hayas marcado.
+- Si una estancia es una L, elige «En L» y ajusta el entrante. Cuando las cotas y los m² bastan para deducirlo, ya aparece colocado. Solo admite un entrante.
+- Los muros y pilares con relleno oscuro o gris se reconocen en el dibujo y no se cubren. También sirven para completar una estancia cuando sus cotas no la cubren entera, o para deducirla si no tiene cotas y el resto del plano sí.
 - Las puertas y ventanas se arrastran por el borde o se colocan desde la lista.
+
+## Tu trabajo
+
+El plano y lo que haces con él se guardan solos en tu navegador, y al recargar vuelves al mismo punto. Se guarda un único plano: al leer otro se sustituye, con aviso previo si habías hecho cambios. Desde «Inicio» puedes continuar, elegir otro o borrarlo.
+
+Si borras los datos del navegador o usas el modo privado, se pierde.
 
 ## Specs
 
@@ -42,6 +50,24 @@ Las specs de [OpenSpec](https://github.com/Fission-AI/OpenSpec) son la fuente de
 
 - `openspec/specs`: lo que hace la app ahora.
 - `openspec/changes/mvp-plano-a-propuestas`: propuestas de diseño, aparcadas. Su código está en `aparcado/propuestas/`.
+
+## Estructura del código
+
+Sigue la [guía de Lemoncode](https://github.com/Lemoncode/lemon-front-estructura/blob/main/guia/guia-lemon-front.md), sin las capas que todavía no hacen falta.
+
+```
+src/
+  app.tsx        elige la pantalla
+  core/          lo que comparte toda la app: fases (router), plano y guardado (trabajo), estilos base (theme)
+  common-app/    el dominio y sus piezas: estancias, encargos, medidas, planos y componentes comunes
+  layout/        armazones: portada, y cabecera con ruta
+  pods/          una carpeta por pantalla: portada, estancias y ficha
+```
+
+- Los archivos se llaman `dominio.tipo.ts`: `.model` (tipos), `.business` (lógica sin React), `.api` (almacenamiento), `.container` (conecta con el estado), `.component` (pinta) y `.spec` (pruebas, junto a lo que prueban).
+- Los imports entre carpetas usan `@/` y pasan por su `index.ts`.
+- `pods` y `layout` usan `core` y `common-app`; `core` usa `common-app`; `common-app` no usa a ninguno.
+- No hay `scenes/` ni `common/`: se crearán cuando haya más rutas o código genérico que compartir.
 
 ## Comprobaciones
 

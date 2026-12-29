@@ -1,0 +1,36 @@
+:root {
+  --blanco: #fff;
+  --niebla: #f4f6f7;
+  --linea: #dce2e5;
+  --gris: #5d6b72;
+  --tinta: #1d2529;
+  --luz: #ffdd57;
+  color: var(--tinta);
+  background: var(--blanco);
+  font: 1rem/1.5 "Hanken Grotesk Variable", "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body, h1, h2, h3, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+h1, h2 { font-weight: 550; line-height: 1.05; letter-spacing: -0.03em; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
+.boton { display: inline-block; padding: 0.75rem 1.4rem; border: 1px solid var(--tinta); border-radius: 0.6rem; background: var(--tinta); color: var(--blanco); font-weight: 550; white-space: nowrap; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+.boton:hover, .selector:hover .boton { background: var(--luz); border-color: var(--luz); color: var(--tinta); }
+.boton.claro { padding: 0.5rem 1rem; background: transparent; border-color: var(--linea); color: var(--tinta); }
+.boton.claro:hover, .selector:hover .boton.claro { background: var(--niebla); border-color: var(--tinta); }
+.aviso { margin-top: 1rem; padding: 0.7rem 0.9rem; border-radius: 0.6rem; background: #fcefe8; color: #853712; }
+.nota { max-width: 24rem; margin-top: 1.2rem; font-size: 0.95rem; color: var(--gris); }
+.nota + .nota { margin-top: 0.5rem; }
+.suma { font-size: 1.1rem; }
+.suma strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+.correcto { color: var(--gris); }
+small { display: block; font-size: 0.875rem; color: var(--gris); }
+.boton:disabled { opacity: 0.5; cursor: default; }
+.boton.claro:disabled:hover { background: transparent; border-color: var(--linea); }
+h3 { font-size: 1.15rem; font-weight: 550; line-height: 1.3; }
+.enlace { padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 0.2em; color: var(--tinta); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

@@ -38,7 +38,7 @@ El sistema MUST analizar el plano en el equipo del usuario, sin enviarlo a servi
 
 #### Scenario: Recarga de la página
 - **WHEN** el usuario recarga la página
-- **THEN** el plano y las correcciones no se conservan
+- **THEN** el plano y las correcciones se conservan en su navegador, sin haberse enviado a ningún sitio
 
 ### Requirement: Detección de estancias
 El sistema SHALL detectar las estancias rotuladas con su superficie y señalar cada una en su posición del plano.
