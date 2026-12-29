@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { datoQueFalta, ENCARGO_VACIO, resumir, type Encargo } from "./encargo";
 import { cuadra, formatoM2 as m2, sumar, type Estancia } from "./estancias";
 import { Ficha } from "./Ficha";
-import { escalaDeReferencia, formatoTamano, medir, SIN_MEDIDAS, type Medidas } from "./medidas";
+import { conCotas, escalaDeReferencia, formatoTamano, medir, SIN_MEDIDAS, type Medidas } from "./medidas";
 import { FORMATOS, leerPlano, type Plano } from "./leerPlano";
 import { Logo } from "./Logo";
 import { PlantaPortada } from "./PlantaPortada";
@@ -95,10 +95,14 @@ export function App() {
     setLeyendo(true);
     setError(null);
     try {
-      setPlano(await leerPlano(archivo));
+      const leido = await leerPlano(archivo);
+      setPlano(leido);
       setLectura(Date.now());
       setEncargos({});
-      setMedidas({});
+      setMedidas(Object.fromEntries(leido.estancias.flatMap((e) => {
+        const cotas = leido.acotadas[e.id];
+        return cotas ? [[e.id, conCotas(cotas, e.superficie)]] : [];
+      })));
       setFalta(null);
       setActiva(null);
       setAbierta(null);
@@ -173,7 +177,7 @@ export function App() {
     );
   }
 
-  const referencia = (id: number) => escalaDeReferencia(plano.estancias, medidas, id);
+  const referencia = (id: number) => escalaDeReferencia(plano, medidas, id);
   const tamano = (e: Estancia) => {
     const t = medir(e, medidas[e.id] ?? SIN_MEDIDAS, referencia(e.id));
     return t && formatoTamano(t);

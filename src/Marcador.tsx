@@ -2,8 +2,8 @@ import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerE
 import type { Estancia } from "./estancias";
 import type { Plano } from "./leerPlano";
 import {
-  aDistancia, distancia, enPared, estimarEscala, horizontal, largoDePared, mover, nombreDeHueco, rectInicial,
-  type Hueco, type Medidas, type Pared, type Rect, type Tamano,
+  aDistancia, avisoDeMedidas, distancia, enPared, estimarEscala, horizontal, largoDePared, mover, nombreDeHueco, rectInicial,
+  type Escala, type Hueco, type Medidas, type Pared, type Rect, type Tamano,
 } from "./medidas";
 
 const PROPORCION = 4 / 3;
@@ -18,12 +18,12 @@ const FLECHAS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRig
  * Zona visible: los alrededores del rectángulo o, si no hay, los del rótulo. Como el rótulo puede estar en un
  * extremo, deja sitio para la estancia hacia todos los lados. Si no cabe o no se puede estimar, el plano entero.
  */
-function acercar(plano: Plano, { posicion, superficie }: Estancia, rect: Rect | null, escala: number | null): Rect | null {
+function acercar(plano: Plano, { posicion, superficie }: Estancia, rect: Rect | null, escala: number | null, parcial: boolean): Rect | null {
   const centro = rect ? { x: rect.x + rect.ancho / 2, y: rect.y + rect.alto / 2 } : posicion;
   if (!centro) return null;
   if (!rect && !escala) return null;
   const ancho = rect
-    ? Math.max(1.6 * rect.ancho, 1.4 * rect.alto * PROPORCION)
+    ? Math.max(1.6 * rect.ancho, 1.4 * rect.alto * PROPORCION) * (parcial ? 1.6 : 1) // si falta una parte, que se vea
     : ((2.5 * Math.sqrt(superficie ?? 0) + 1) / escala!) * PROPORCION;
   if (ancho > Math.min(plano.ancho, plano.alto * PROPORCION)) return null;
   const alto = ancho / PROPORCION;
@@ -37,7 +37,7 @@ export function Marcador({ plano, estancia, numero, medidas, tamano, referencia,
   numero: number;
   medidas: Medidas;
   tamano: Tamano | null;
-  referencia: number | null;
+  referencia: Escala | null;
   editando: boolean;
   onEditar: (v: boolean) => void;
   senalado: number | null;
@@ -47,15 +47,16 @@ export function Marcador({ plano, estancia, numero, medidas, tamano, referencia,
   const { rect, huecos } = medidas;
   const { posicion } = estancia;
   const entero: Rect = { x: 0, y: 0, ancho: plano.ancho, alto: plano.alto };
-  const escala = referencia ?? estimarEscala(plano.estancias);
-  const [cerca, setCerca] = useState(() => acercar(plano, estancia, rect, escala));
+  const escala = referencia?.valor ?? estimarEscala(plano.estancias);
+  const parcial = avisoDeMedidas(estancia, medidas, referencia) === "parcial";
+  const [cerca, setCerca] = useState(() => acercar(plano, estancia, rect, escala, parcial));
   const vista = cerca ?? entero;
   const marco = useRef<HTMLDivElement>(null);
   const arrastre = useRef<{ x: number; y: number; rect: Rect } | null>(null);
 
   const izquierda = (x: number) => `${((x - vista.x) / vista.ancho) * 100}%`;
   const arriba = (y: number) => `${((y - vista.y) / vista.alto) * 100}%`;
-  const ponerRect = (r: Rect) => onCambio({ ...medidas, rect: r, escritas: null });
+  const ponerRect = (r: Rect) => onCambio({ ...medidas, rect: r, escritas: null, usaCotas: false });
 
   function empezar() {
     if (!rect) {
@@ -150,8 +151,8 @@ export function Marcador({ plano, estancia, numero, medidas, tamano, referencia,
         <button type="button" className={`boton${editando ? "" : " claro"}`} onClick={() => (editando ? onEditar(false) : empezar())}>
           {editando ? "Listo" : rect ? "Ajustar en el plano" : "Marcar en el plano"}
         </button>
-        {(cerca || acercar(plano, estancia, rect, escala)) && (
-          <button type="button" className="boton claro" onClick={() => setCerca(cerca ? null : acercar(plano, estancia, rect, escala))}>
+        {(cerca || acercar(plano, estancia, rect, escala, parcial)) && (
+          <button type="button" className="boton claro" onClick={() => setCerca(cerca ? null : acercar(plano, estancia, rect, escala, parcial))}>
             {cerca ? "Ver plano completo" : "Acercar"}
           </button>
         )}

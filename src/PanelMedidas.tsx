@@ -1,6 +1,6 @@
 import {
-  aDistancia, anadirHueco, avisoDeMedidas, distancia, horizontal, nombreDeHueco, PAREDES, problemaDeHueco,
-  type Hueco, type Medidas, type Pared, type Tamano,
+  aDistancia, anadirHueco, avisoDeMedidas, conCotas, distancia, horizontal, nombreDeHueco, PAREDES, problemaDeHueco,
+  type Escala, type Hueco, type Medidas, type Pared, type Tamano,
 } from "./medidas";
 import { formatoM2, type Estancia } from "./estancias";
 import { Opcion } from "./Opcion";
@@ -31,13 +31,13 @@ export function PanelMedidas({ estancia, medidas, tamano, referencia, senalado, 
   estancia: Estancia;
   medidas: Medidas;
   tamano: Tamano | null;
-  referencia: number | null;
+  referencia: Escala | null;
   senalado: number | null;
   onSenalar: (id: number) => void;
   onCambio: (m: Medidas) => void;
   onAnadir: (m: Medidas) => void;
 }) {
-  const { rect, irregular, escritas, huecos } = medidas;
+  const { rect, irregular, escritas, huecos, cotas, usaCotas } = medidas;
   const aviso = avisoDeMedidas(estancia, medidas, referencia);
   const maximo = irregular ? " máximo" : "";
   const valor = (lado: keyof Tamano) => (escritas ? escritas[lado] : (tamano?.[lado].toFixed(2) ?? null));
@@ -55,15 +55,17 @@ export function PanelMedidas({ estancia, medidas, tamano, referencia, senalado, 
         <Metros nombre={`Largo${maximo}`} detalle="De arriba abajo" valor={valor("largo")} onCambio={(n) => escribir("largo", n)} />
       </div>
       {!rect && !tamano && <p className="ayuda">Marca la estancia en el plano para calcularlas, o escríbelas.</p>}
-      {!escritas && tamano && <p className="ayuda">Aproximadas, calculadas con el plano.</p>}
-      {escritas && (
+      {tamano && !escritas && usaCotas && <p className="ayuda">Según las cotas del plano.</p>}
+      {(escritas || (tamano && !usaCotas)) && (
         <p className="ayuda">
-          Escritas por ti.{" "}
-          {rect && <button type="button" className="enlace" onClick={() => onCambio({ ...medidas, escritas: null })}>Usar las del plano</button>}
+          {escritas ? "Escritas por ti." : "Aproximadas, calculadas con el plano."}{" "}
+          {cotas && <button type="button" className="enlace" onClick={() => onCambio({ ...conCotas(cotas, estancia.superficie), huecos })}>Volver a las cotas</button>}
+          {escritas && rect && !cotas && <button type="button" className="enlace" onClick={() => onCambio({ ...medidas, escritas: null })}>Usar las del plano</button>}
         </p>
       )}
       <Opcion tipo="checkbox" nombre="No es un rectángulo" descripcion="Tiene forma de L o entrantes." elegida={irregular} onCambio={() => onCambio({ ...medidas, irregular: !irregular })} />
-      {aviso === "escala" && <p className="aviso" role="status">No encaja con las otras estancias que has marcado. Revisa el rectángulo o indica que no es un rectángulo.</p>}
+      {aviso === "escala" && <p className="aviso" role="status">No encaja con {referencia?.deCotas ? "los m² de la estancia" : "las otras estancias que has marcado"}. Revisa el rectángulo o indica que no es un rectángulo.</p>}
+      {aviso === "parcial" && <p className="aviso" role="status">Las cotas no cubren toda la estancia: dan {formatoM2(tamano!.ancho * tamano!.largo)} de {formatoM2(estancia.superficie ?? 0)}. Ajusta el rectángulo en el plano para incluir la parte que falta.</p>}
       {aviso === "corta" && <p className="aviso" role="status">Estas medidas pueden quedar cortas. Marca antes una estancia rectangular para calcularlas mejor.</p>}
       {aviso === "superficie" && tamano && (
         <p className="aviso" role="status">Estas medidas dan {formatoM2(tamano.ancho * tamano.largo)} y la estancia tiene {formatoM2(estancia.superficie ?? 0)}. Revísalas.</p>

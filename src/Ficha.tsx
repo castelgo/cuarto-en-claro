@@ -3,7 +3,7 @@ import { ESTILOS, MAX_NOTAS, usosPara, type Encargo } from "./encargo";
 import { formatoM2, type Estancia } from "./estancias";
 import type { Plano } from "./leerPlano";
 import { Marcador } from "./Marcador";
-import { medir, type Medidas } from "./medidas";
+import { medir, type Escala, type Medidas } from "./medidas";
 import { Opcion } from "./Opcion";
 import { PanelMedidas } from "./PanelMedidas";
 
@@ -14,8 +14,7 @@ export function Ficha({ plano, estancia, numero, encargo, onCambio, medidas, ref
   encargo: Encargo;
   onCambio: (e: Encargo) => void;
   medidas: Medidas;
-  /** Escala del plano según las demás estancias marcadas. */
-  referencia: number | null;
+  referencia: Escala | null;
   onMedidas: (m: Medidas) => void;
   onVolver: () => void;
 }) {

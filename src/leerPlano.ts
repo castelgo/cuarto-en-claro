@@ -1,8 +1,18 @@
 import type { PDFPageProxy } from "pdfjs-dist";
 import { agruparRenglones, aislarTrazos, engrosar, type Renglon } from "./reforzar";
+import { asignarCotas, escalarCotas, leerCotas, type Acotada, type Cotas, type Segmento } from "./cotas";
 import { combinar, cuadra, deducirSiglas, detectarEstancias, type Deteccion, type Texto } from "./estancias";
 
-export interface Plano extends Deteccion { imagen: string; ancho: number; alto: number; ocr: boolean }
+export interface Plano extends Deteccion {
+  imagen: string;
+  ancho: number;
+  alto: number;
+  ocr: boolean;
+  /** Metros por unidad del plano según sus cotas, y medidas de las estancias acotadas por id. */
+  escalaCotas: number | null;
+  acotadas: Record<number, Acotada>;
+}
+type Leido = Omit<Plano, "escalaCotas" | "acotadas">;
 
 export const FORMATOS = "application/pdf,image/jpeg,image/png,image/webp";
 const LADO_VISTA = 2400;
@@ -88,7 +98,7 @@ async function reconocer(lienzo: HTMLCanvasElement): Promise<Deteccion> {
   }
 }
 
-async function conOcr(lienzo: HTMLCanvasElement): Promise<Plano> {
+async function conOcr(lienzo: HTMLCanvasElement): Promise<Leido> {
   const deteccion = await reconocer(lienzo);
   return { ...deteccion, estancias: deducirSiglas(deteccion.estancias), imagen: lienzo.toDataURL("image/jpeg", 0.9), ancho: lienzo.width, alto: lienzo.height, ocr: true };
 }
@@ -101,6 +111,47 @@ async function dibujar(pagina: PDFPageProxy, lado: number) {
   return lienzo;
 }
 
+const conCotasDe = (plano: Leido, cotas: Cotas | null): Plano =>
+  ({ ...plano, escalaCotas: cotas?.escala ?? null, acotadas: cotas ? asignarCotas(cotas, plano.estancias) : {} });
+
+/** Trazos horizontales y verticales de la página, entre los que están las líneas de cota. */
+async function leerSegmentos(pagina: PDFPageProxy, { OPS, Util }: typeof import("pdfjs-dist")): Promise<Segmento[]> {
+  const { fnArray, argsArray } = await pagina.getOperatorList();
+  const segmentos: Segmento[] = [];
+  const pila: number[][] = [];
+  let m: number[] = [...pagina.getViewport({ scale: 1 }).transform];
+  const punto = (x: number, y: number) => [m[0]! * x + m[2]! * y + m[4]!, m[1]! * x + m[3]! * y + m[5]!] as const;
+  fnArray.forEach((fn, i) => {
+    const args = argsArray[i];
+    if (fn === OPS.save) pila.push(m);
+    else if (fn === OPS.restore || fn === OPS.paintFormXObjectEnd) m = pila.pop() ?? m;
+    else if (fn === OPS.transform) m = Util.transform(m, args);
+    else if (fn === OPS.paintFormXObjectBegin) {
+      pila.push(m);
+      if (args[0]) m = Util.transform(m, args[0]);
+    } else if (fn === OPS.constructPath && args[1]?.[0]) {
+      // Trazado de pdf.js: 0 mover, 1 línea, 2 curva cúbica, 3 curva cuadrática, 4 cerrar.
+      const d = args[1][0] as Float32Array;
+      let previo = punto(0, 0);
+      for (let k = 0; k < d.length;) {
+        const tipo = d[k++]!;
+        if (tipo === 4) continue;
+        const usa = [2, 2, 6, 4][tipo];
+        if (!usa) break;
+        k += usa;
+        const fin = punto(d[k - 2]!, d[k - 1]!);
+        const [dx, dy] = [Math.abs(fin[0] - previo[0]), Math.abs(fin[1] - previo[1])];
+        if (tipo === 1 && Math.min(dx, dy) < 0.3 && Math.max(dx, dy) > 3) {
+          const eje = dx > dy ? 0 : 1;
+          segmentos.push({ horizontal: !eje, a: Math.min(previo[eje], fin[eje]), b: Math.max(previo[eje], fin[eje]), linea: previo[1 - eje]! });
+        }
+        previo = fin;
+      }
+    }
+  });
+  return segmentos;
+}
+
 async function leerPdf(archivo: File): Promise<Plano> {
   const [pdfjs, trabajador] = await Promise.all([import("pdfjs-dist"), import("pdfjs-dist/build/pdf.worker.min.mjs?url")]);
   pdfjs.GlobalWorkerOptions.workerSrc = trabajador.default;
@@ -109,7 +160,7 @@ async function leerPdf(archivo: File): Promise<Plano> {
     const pdf = await carga.promise.catch((e: Error) => {
       throw new Error(e.name === "PasswordException" ? "El PDF está protegido con contraseña." : "El PDF está dañado o no se puede leer.");
     });
-    let mejor: { pagina: PDFPageProxy; deteccion: Deteccion } | null = null;
+    let mejor: { pagina: PDFPageProxy; deteccion: Deteccion; textos: Texto[] } | null = null;
     for (let n = 1; n <= Math.min(pdf.numPages, MAX_PAGINAS); n++) {
       const pagina = await pdf.getPage(n);
       const vista = pagina.getViewport({ scale: 1 });
@@ -121,14 +172,21 @@ async function leerPdf(archivo: File): Promise<Plano> {
         return [{ texto: i.str, x: m[4]!, y: m[5]! - alto, ancho: i.width, alto }];
       });
       const deteccion = detectarEstancias(textos);
-      if (!mejor || deteccion.estancias.length > mejor.deteccion.estancias.length) mejor = { pagina, deteccion };
+      if (!mejor || deteccion.estancias.length > mejor.deteccion.estancias.length) mejor = { pagina, deteccion, textos };
     }
     if (!mejor) throw new Error("El PDF no tiene páginas.");
-    if (!mejor.deteccion.estancias.length) return await conOcr(await dibujar(mejor.pagina, LADO_OCR));
-
     const { width, height } = mejor.pagina.getViewport({ scale: 1 });
+    // Las cotas pueden ser texto aunque los rótulos estén dibujados. Si fallan, se sigue sin ellas.
+    const cotas = await leerSegmentos(mejor.pagina, pdfjs).then((s) => leerCotas(mejor!.textos, s)).catch((e: unknown) => {
+      console.error(e);
+      return null;
+    });
+    if (!mejor.deteccion.estancias.length) {
+      const plano = await conOcr(await dibujar(mejor.pagina, LADO_OCR));
+      return conCotasDe(plano, cotas && escalarCotas(cotas, plano.ancho / width));
+    }
     const lienzo = await dibujar(mejor.pagina, LADO_VISTA);
-    return { ...mejor.deteccion, imagen: lienzo.toDataURL("image/jpeg", 0.9), ancho: width, alto: height, ocr: false };
+    return conCotasDe({ ...mejor.deteccion, imagen: lienzo.toDataURL("image/jpeg", 0.9), ancho: width, alto: height, ocr: false }, cotas);
   } finally {
     await carga.destroy();
   }
@@ -144,7 +202,7 @@ async function leerImagen(archivo: File): Promise<Plano> {
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(mapa, 0, 0, lienzo.width, lienzo.height);
   mapa.close();
-  return conOcr(lienzo);
+  return conCotasDe(await conOcr(lienzo), null);
 }
 
 export async function leerPlano(archivo: File): Promise<Plano> {

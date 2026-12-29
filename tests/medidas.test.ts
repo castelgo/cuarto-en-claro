@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Estancia } from "../src/estancias";
 import {
-  aDistancia, anadirHueco, avisoDeMedidas, distancia, enPared, escalaDeReferencia, estimarEscala, formatoTamano, medir, mover,
-  problemaDeHueco, rectInicial, SIN_MEDIDAS, type Hueco, type Medidas, type Rect,
+  aDistancia, anadirHueco, avisoDeMedidas, conCotas, distancia, enPared, escalaDeReferencia, estimarEscala, formatoTamano, medir, mover,
+  problemaDeHueco, rectInicial, SIN_MEDIDAS, type Escala, type Hueco, type Medidas, type Rect,
 } from "../src/medidas";
 
 const estancia = (id: number, superficie: number): Estancia => ({ id, nombre: `E${id}`, rotulo: "", superficie, exterior: false, posicion: null });
 const con = (ancho: number, alto: number, mas: Partial<Medidas> = {}): Medidas => ({ ...SIN_MEDIDAS, rect: { x: 0, y: 0, ancho, alto }, ...mas });
-const texto = (e: Estancia, m: Medidas, ref: number | null = null) => formatoTamano(medir(e, m, ref)!);
+const texto = (e: Estancia, m: Medidas, ref: Escala | null = null) => formatoTamano(medir(e, m, ref)!);
 
 // Píxeles medidos sobre un plano real de promotora.
 const d1 = estancia(1, 11.5), d2 = estancia(2, 8), d3 = estancia(3, 7.9), b2 = estancia(4, 3);
@@ -24,7 +24,7 @@ describe("medir", () => {
   });
 
   it("mide las estancias en L con la escala de las demás", () => {
-    const ref = escalaDeReferencia(todas, plano, 1);
+    const ref = escalaDeReferencia({ estancias: todas, escalaCotas: null }, plano, 1);
     expect(avisoDeMedidas(d1, plano[1], ref)).toBe("escala");
     const enL = { ...plano[1], irregular: true };
     expect(avisoDeMedidas(d1, enL, ref)).toBeNull();
@@ -36,9 +36,9 @@ describe("medir", () => {
 
   it("no avisa si las estancias encajan o no hay con qué comparar", () => {
     const { 1: _, ...rectas } = plano;
-    for (const e of [d2, d3, b2]) expect(avisoDeMedidas(e, plano[e.id as 2], escalaDeReferencia(todas, rectas, e.id))).toBeNull();
-    expect(escalaDeReferencia(todas, { 2: plano[2] }, 2)).toBeNull();
-    expect(escalaDeReferencia(todas, { 1: { ...plano[1], irregular: true } })).toBeNull();
+    for (const e of [d2, d3, b2]) expect(avisoDeMedidas(e, plano[e.id as 2], escalaDeReferencia({ estancias: todas, escalaCotas: null }, rectas, e.id))).toBeNull();
+    expect(escalaDeReferencia({ estancias: todas, escalaCotas: null }, { 2: plano[2] }, 2)).toBeNull();
+    expect(escalaDeReferencia({ estancias: todas, escalaCotas: null }, { 1: { ...plano[1], irregular: true } })).toBeNull();
     expect(avisoDeMedidas(d1, plano[1], null)).toBeNull();
   });
 
@@ -49,6 +49,32 @@ describe("medir", () => {
     expect(avisoDeMedidas(d2, { ...escritas, irregular: true }, null)).toBeNull();
     expect(texto(d2, { ...escritas, escritas: null })).toBe("2,00 × 4,00 m");
     expect(medir(d2, { ...SIN_MEDIDAS, escritas: { ancho: 2, largo: null } }, null)).toBeNull();
+  });
+});
+
+describe("con cotas", () => {
+  const ref: Escala = { valor: 0.00875, deCotas: true };
+  const acotada = (ancho: number, largo: number) => ({ rect: { x: 0, y: 0, ancho: ancho / 0.00875, alto: largo / 0.00875 }, tamano: { ancho, largo } });
+
+  it("propone las cotas y reconoce la estancia que no es un rectángulo", () => {
+    const recta = conCotas(acotada(2, 4), 8);
+    expect([recta.irregular, texto(d2, recta, ref), avisoDeMedidas(d2, recta, ref)]).toEqual([false, "2,00 × 4,00 m", null]);
+    const salon = conCotas(acotada(4.39, 6.2), 23);
+    expect([salon.irregular, avisoDeMedidas(estancia(5, 23), salon, ref)]).toEqual([true, null]);
+  });
+
+  it("avisa si no cubren la estancia y mide lo que se marque con su escala", () => {
+    const parcial = conCotas(acotada(3.2, 3.25), 11.5);
+    expect(avisoDeMedidas(d1, parcial, ref)).toBe("parcial");
+    const ampliada = { ...parcial, usaCotas: false, rect: { x: 0, y: 0, ancho: 365, alto: 456 } };
+    expect(texto(d1, ampliada, ref)).toBe("3,19 × 3,99 m");
+    expect(avisoDeMedidas(d1, ampliada, ref)).toBe("escala");
+    expect(texto(d1, { ...parcial, escritas: { ancho: 3, largo: 4 } }, ref)).toBe("3,00 × 4,00 m");
+  });
+
+  it("la escala de las cotas vale para todo el plano", () => {
+    expect(escalaDeReferencia({ estancias: todas, escalaCotas: 0.00875 }, {}, 1)).toEqual(ref);
+    expect(texto({ ...d2, superficie: null }, plano[2], ref)).toBe("2,00 × 3,99 m");
   });
 });
 
