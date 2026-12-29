@@ -3,14 +3,27 @@ import { datoQueFalta, type Encargo } from "@/common-app/encargos";
 import type { Estancia } from "@/common-app/estancias";
 import type { Medidas } from "@/common-app/medidas";
 import { ANALISIS, completarMuros, leerPlano, type Plano } from "@/common-app/planos";
+import { useConfirmar } from "@/core/confirmacion";
 import { ESTANCIAS, useRouter } from "@/core/router";
 import { useGuardado } from "./guardado.hook";
 import { actualizarMedidas, medidasDeCotas } from "./trabajo.business";
 import type { Trabajo } from "./trabajo.model";
 
+const SUSTITUIR = {
+  titulo: "¿Cambiar de plano?",
+  texto: "Solo se guarda un plano. Si lees otro, perderás lo que has hecho con el actual.",
+  accion: "Leer el nuevo",
+};
+const BORRAR = {
+  titulo: "¿Borrar este plano?",
+  texto: "Se borrarán de este navegador el plano y todo lo que has hecho con él. No se puede deshacer.",
+  accion: "Borrar plano",
+};
+
 /** El plano y todo lo que el usuario hace con él. Se guarda solo y se recupera al abrir. */
 function useCrearTrabajo() {
   const { paso, ir, reiniciar, restaurar } = useRouter();
+  const confirmar = useConfirmar();
   const [plano, setPlano] = useState<Plano | null>(null);
   const [leyendo, setLeyendo] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,7 +61,7 @@ function useCrearTrabajo() {
 
   async function elegir(archivo?: File) {
     if (!archivo || leyendo) return;
-    if (plano && tocado && !confirm("Solo se guarda un plano. Si lees otro, perderás lo que has hecho con el actual. ¿Quieres continuar?")) return;
+    if (plano && tocado && !(await confirmar(SUSTITUIR))) return;
     setLeyendo(true);
     setError(null);
     try {
@@ -69,8 +82,8 @@ function useCrearTrabajo() {
     }
   }
 
-  function borrar() {
-    if (!confirm("Se borrarán de este navegador el plano y todo lo que has hecho con él. ¿Quieres continuar?")) return;
+  async function borrar() {
+    if (!(await confirmar(BORRAR))) return;
     borrarGuardado();
     setPlano(null);
     setLectura(0);

@@ -1,3 +1,4 @@
+import { ConfirmacionProvider } from "@/core/confirmacion";
 import { RouterProvider, useRouter } from "@/core/router";
 import { TrabajoProvider, useTrabajo } from "@/core/trabajo";
 import { AppLayout, PortadaLayout } from "@/layout";
@@ -19,5 +20,7 @@ function Pantalla() {
 }
 
 export function App() {
-  return <RouterProvider><TrabajoProvider><Pantalla /></TrabajoProvider></RouterProvider>;
+  return (
+    <ConfirmacionProvider><RouterProvider><TrabajoProvider><Pantalla /></TrabajoProvider></RouterProvider></ConfirmacionProvider>
+  );
 }

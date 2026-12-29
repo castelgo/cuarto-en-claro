@@ -1,7 +1,7 @@
 import { Avisos, Logo, SelectorPlano } from "@/common-app/components";
 import { ESTANCIAS, useRouter } from "@/core/router";
 import { useTrabajo } from "@/core/trabajo";
-import { PlantaPortada } from "./components/planta-portada.component";
+import { PlantaPortada, VideoPortada } from "./components";
 import "./portada.styles.css";
 
 export function Portada() {
@@ -10,9 +10,8 @@ export function Portada() {
   const conPlano = plano !== null; // hay uno guardado con el que continuar
   return (
     <>
-      <div>
-        <Logo />
-        <h1>Cuarto en Claro</h1>
+      <div className={leyendo ? "leyendo" : undefined}>
+        <h1><Logo />Cuarto en Claro</h1>
         <p className="entrada">Sube el plano de tu casa y mira qué estancias tiene y cuánto mide cada una.</p>
         <div className="entradas">
           {conPlano && <button type="button" className="boton" onClick={() => ir(ESTANCIAS)}>Continuar con tu plano</button>}
@@ -27,7 +26,8 @@ export function Portada() {
         </p>
         <Avisos error={error} avisoGuardado={avisoGuardado} />
       </div>
-      <PlantaPortada leyendo={leyendo} />
+      {leyendo && <PlantaPortada />}
+      <VideoPortada leyendo={leyendo} />
     </>
   );
 }

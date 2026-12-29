@@ -1,4 +1,4 @@
-.selector { position: relative; display: inline-block; border-radius: 0.6rem; }
+.selector { position: relative; display: inline-block; }
 .selector input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .selector.leyendo input { cursor: progress; }
-.selector:has(:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 3px; }
+.selector:has(:focus-visible) { outline: 2px solid var(--foco); outline-offset: 3px; }

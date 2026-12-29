@@ -1,5 +1,14 @@
-.portada h1 { font-size: clamp(2.8rem, 5.6vw, 4.8rem); }
-.portada .logo { width: 4.5rem; margin: 0 0 1.8rem -0.35rem; }
-.entrada { max-width: 24rem; margin: 1.4rem 0 2.2rem; font-size: 1.25rem; line-height: 1.45; color: var(--gris); }
-.entradas { display: flex; flex-wrap: wrap; gap: 0.7rem; }
-.entradas .claro { padding: 0.75rem 1.4rem; }
+.portada h1 { display: flex; align-items: center; gap: 0.2em; font-size: min(5vw, 4.4rem); line-height: 1; white-space: nowrap; }
+.portada .logo { flex: none; width: 1em; margin-left: -0.09em; }
+.entrada { max-width: 27rem; margin: 1.6rem 0 2rem; font-size: var(--texto-l); line-height: 1.3; letter-spacing: -0.015em; }
+.entradas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1.6rem; }
+.portada .boton:not(.claro) { background: var(--cal); border-color: var(--cal); color: var(--tinta); }
+.portada .boton:not(.claro):hover, .portada .selector:hover .boton:not(.claro) { background: var(--luz); border-color: var(--luz); }
+.portada .nota { color: var(--salvia); }
+.portada .enlace { color: var(--cal); }
+.portada .avisos { max-width: 27rem; }
+@media (max-width: 60rem) {
+  .portada h1 { font-size: min(10.6vw, 4.4rem); }
+  /* Mientras se lee, la planta ocupa el sitio de las notas, a la vista. */
+  .portada .leyendo .nota { display: none; }
+}

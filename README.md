@@ -44,6 +44,10 @@ El plano y lo que haces con él se guardan solos en tu navegador, y al recargar 
 
 Si borras los datos del navegador o usas el modo privado, se pierde.
 
+## Créditos
+
+El vídeo de la portada es [Empty room with a window](https://coverr.co/videos/empty-room-with-a-window-peegts0hp9), de Coverr, recortado y ralentizado.
+
 ## Specs
 
 Las specs de [OpenSpec](https://github.com/Fission-AI/OpenSpec) son la fuente de la verdad:
@@ -58,7 +62,7 @@ Sigue la [guía de Lemoncode](https://github.com/Lemoncode/lemon-front-estructur
 ```
 src/
   app.tsx        elige la pantalla
-  core/          lo que comparte toda la app: fases (router), plano y guardado (trabajo), estilos base (theme)
+  core/          lo que comparte toda la app: fases (router), plano y guardado (trabajo), confirmaciones, estilos base (theme)
   common-app/    el dominio y sus piezas: estancias, encargos, medidas, planos y componentes comunes
   layout/        armazones: portada, y cabecera con ruta
   pods/          una carpeta por pantalla: portada, estancias y ficha

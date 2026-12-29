@@ -27,7 +27,7 @@ export function Estancias({ lista, plano, encargos, tamanoDe, activa, falta, onA
       <section aria-labelledby="t-estancias">
         <h2 id="t-estancias">{estancias.length === 1 ? "1 estancia" : `${estancias.length} estancias`}</h2>
         <Resumen plano={plano} />
-        <ul ref={lista}>
+        <ul ref={lista} className="estancias">
           {estancias.map((e, i) => (
             <FilaEstancia
               key={e.id} estancia={e} numero={i + 1} proporcion={(e.superficie ?? 0) / mayor}

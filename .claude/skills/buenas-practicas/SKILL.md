@@ -16,7 +16,7 @@ Sigue la [guía de Lemoncode](https://github.com/Lemoncode/lemon-front-estructur
 | `src/app.tsx` | Proveedores y elección de pantalla | todas |
 | `src/pods/<pantalla>/` | Una pantalla, con sus piezas en `components/` | `core`, `common-app` |
 | `src/layout/` | Armazones: cabecera, ruta, portada | `core`, `common-app` |
-| `src/core/` | Lo transversal con estado: `router`, `trabajo`, `theme` | `common-app` |
+| `src/core/` | Lo transversal con estado: `router`, `trabajo`, `confirmacion`, `theme` | `common-app` |
 | `src/common-app/` | El dominio (`estancias`, `encargos`, `medidas`, `planos`) y componentes que usan varias pantallas | solo `common-app`, sin ciclos |
 
 - Un pod no importa de otro. Si dos necesitan lo mismo, súbelo a `common-app`.
@@ -43,10 +43,24 @@ Excepciones a la guía:
 - Un `.component` pinta y avisa por props; el estado compartido se lee con `useTrabajo` y `useRouter`.
 - Si un archivo mezcla responsabilidades, divídelo por responsabilidad, no por número de líneas.
 
+## Interacción
+
+- No se usan `alert`, `confirm` ni `prompt`. Para confirmar, `useConfirmar` de `@/core/confirmacion`, con un botón que nombre la acción.
+- Solo se pide confirmación si se va a perder algo que no se puede recuperar.
+
 ## Estilos
 
 - Cada componente importa su `.styles.css`. En `core/theme` solo van las variables, los estilos base y las clases que usa toda la app (`.boton`, `.aviso`).
-- Los colores del tema salen de las variables de `core/theme/theme.styles.css`.
+- Los colores y los tamaños de letra salen siempre de las variables de `core/theme/theme.styles.css`:
+  - `--tinta` (verde pino): textos, líneas principales y fondo de la portada. `--musgo`: texto secundario.
+  - `--cal`: fondo claro y texto sobre `--tinta`. `--bruma`: fondo suave al pasar el ratón.
+  - `--borde`: borde de campos y casillas. `--salvia`: líneas suaves y texto secundario sobre `--tinta`.
+  - `--luz` (amarillo): solo lo activo y la luz. Sobre fondo claro va siempre con texto o borde `--tinta`.
+  - `--texto-s`, `--texto-m` y `--texto-l`; los títulos tienen su propio tamaño fluido.
+- Se separa con líneas y espacio: esquinas rectas, sin sombras ni tarjetas. Los círculos son solo para números de estancia, puntos de ajuste y opciones excluyentes.
+- Una acción principal lleva `.boton`; las secundarias, `.boton claro` o `.enlace` (texto subrayado).
+- Contraste mínimo: 4,5:1 en textos y 3:1 en controles y foco. Un fondo oscuro cambia `--foco` a `--luz`.
+- Toda animación respeta «reducir movimiento», y su estado sin animar es el final. Si dura más de 5 segundos, se puede pausar.
 - Las reglas `@media` van al final de su archivo, para que ganen a las anteriores.
 
 ## Pruebas y cierre

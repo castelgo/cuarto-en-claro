@@ -14,14 +14,14 @@ export function AppLayout({ abierta, children }: { abierta?: string; children: R
     <div className="casa" {...useSoltarPlano()}>
       <header>
         <h1><Logo />Cuarto en Claro</h1>
+        <Ruta pasos={[
+          { nombre: "Inicio", onIr: () => ir(INICIO) },
+          ...(abierta === undefined ? [{ nombre: "Estancias" }] : [{ nombre: "Estancias", onIr: () => ir(ESTANCIAS) }, { nombre: abierta }]),
+        ]} />
         <SelectorPlano leyendo={leyendo} onElegir={elegir}>
           <span className="boton claro" role="status">{leyendo ? "Leyendo el plano…" : "Cambiar de plano"}</span>
         </SelectorPlano>
       </header>
-      <Ruta pasos={[
-        { nombre: "Inicio", onIr: () => ir(INICIO) },
-        ...(abierta === undefined ? [{ nombre: "Estancias" }] : [{ nombre: "Estancias", onIr: () => ir(ESTANCIAS) }, { nombre: abierta }]),
-      ]} />
       <Avisos error={error} avisoGuardado={avisoGuardado} />
       {children}
     </div>

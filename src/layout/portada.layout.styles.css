@@ -1,4 +1,4 @@
-.portada { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(2rem, 7vw, 7rem); max-width: 84rem; margin: 0 auto; padding: 3rem clamp(1.25rem, 5vw, 4rem); }
+.portada { --foco: var(--luz); position: relative; isolation: isolate; min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); align-items: center; gap: clamp(2rem, 6vw, 6rem); padding: 4rem max(var(--margen), calc(50% - 46rem)); background: var(--tinta); color: var(--cal); }
 @media (max-width: 60rem) {
-  .portada { grid-template-columns: minmax(0, 1fr); align-content: center; }
+  .portada { grid-template-columns: minmax(0, 1fr); align-content: start; padding-block: 2rem 5rem; }
 }
