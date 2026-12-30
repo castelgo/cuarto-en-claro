@@ -9,5 +9,8 @@
 .popup .dimensiones { font-variant-numeric: tabular-nums; }
 .popup .resumen { color: var(--tinta); }
 .popup .aviso { margin-top: 0.7rem; }
-.acciones-estancia { display: flex; align-items: center; justify-content: space-between; margin-top: 0.8rem; }
-.acciones-estancia .boton:not(.claro) { padding: 0.5rem 1.2rem; }
+/* Sin ratón, el primer toque abre los datos y el segundo va al diseño. */
+.popup .tactil { display: none; margin-top: 0.6rem; }
+@media (hover: none) {
+  .popup .tactil { display: block; }
+}

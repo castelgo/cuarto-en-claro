@@ -1,4 +1,4 @@
-import { createContext, use, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, use, useEffect, useState, type ReactNode } from "react";
 import { datoQueFalta, type Encargo } from "@/common-app/encargos";
 import type { Estancia } from "@/common-app/estancias";
 import type { Medidas } from "@/common-app/medidas";
@@ -31,7 +31,6 @@ function useCrearTrabajo() {
   const [encargos, setEncargos] = useState<Record<number, Encargo>>({});
   const [medidas, setMedidas] = useState<Record<number, Medidas>>({});
   const [tocado, setTocado] = useState(false);
-  const siguiente = useRef(1000);
   const { recuperando, avisoGuardado, borrarGuardado } = useGuardado({ plano, lectura, encargos, medidas, tocado }, handleRecuperar);
 
   function handleRecuperar(trabajo: Trabajo | null) {
@@ -42,7 +41,6 @@ function useCrearTrabajo() {
     setEncargos(datos.encargos);
     setMedidas(datos.medidas);
     setTocado(datos.tocado);
-    siguiente.current = Math.max(siguiente.current, ...datos.plano.estancias.map((e) => e.id + 1));
     restaurar();
   }
 
@@ -98,19 +96,6 @@ function useCrearTrabajo() {
   const editarEstancia = (id: number, cambios: Partial<Estancia>) =>
     cambiarEstancias((l) => l.map((e) => (e.id === id ? { ...e, ...cambios } : e)));
 
-  function quitarEstancia(id: number) {
-    cambiarEstancias((l) => l.filter((e) => e.id !== id));
-    setEncargos(({ [id]: _, ...resto }) => resto);
-    setMedidas(({ [id]: _, ...resto }) => resto);
-  }
-
-  /** Devuelve el id de la nueva. */
-  function anadirEstancia() {
-    const id = siguiente.current++;
-    cambiarEstancias((l) => [...l, { id, nombre: "", rotulo: "", superficie: null, exterior: false, posicion: null }]);
-    return id;
-  }
-
   function cambiarEncargo(id: number, encargo: Encargo) {
     setTocado(true);
     setEncargos((v) => ({ ...v, [id]: encargo }));
@@ -127,7 +112,7 @@ function useCrearTrabajo() {
   return {
     plano, lectura, encargos, medidas, abierta,
     leyendo, recuperando, error, avisoGuardado,
-    elegir, borrar, editarEstancia, quitarEstancia, anadirEstancia, cambiarEncargo, cambiarMedidas,
+    elegir, borrar, editarEstancia, cambiarEncargo, cambiarMedidas,
   };
 }
 

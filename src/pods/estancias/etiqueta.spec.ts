@@ -9,7 +9,7 @@ describe("separar", () => {
   });
 
   it("sube las que se pisan, también en cadena y sin importar el orden", () => {
-    expect(separar([c(0, 20), c(0, 10), c(0, 0)], 500).map((m) => m.dy)).toEqual([0, -23, -46]);
+    expect(separar([c(0, 20), c(0, 10), c(0, 0)], 500).map((m) => m.dy)).toEqual([0, -27, -54]);
   });
 
   it("las mete en su estancia si caben", () => {

@@ -4,7 +4,7 @@ export interface Texto { texto: string; x: number; y: number; ancho: number; alt
 export interface Estancia {
   id: number;
   nombre: string;
-  /** Texto tal como aparece en el plano; vacío si la ha añadido el usuario. */
+  /** Texto tal como aparece en el plano; vacío en las que añadía el usuario en versiones anteriores. */
   rotulo: string;
   superficie: number | null;
   exterior: boolean;

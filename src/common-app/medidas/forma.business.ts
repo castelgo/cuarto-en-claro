@@ -53,6 +53,23 @@ export function contorno(r?: Recorte | null): [number, number][] {
   return [[r.ancho, 0], [1, 0], [1, 1], [0, 1], [0, r.alto], [r.ancho, r.alto]].map(([x, y]) => [enX(x!), enY(y!)]);
 }
 
+/** Contorno de la estancia en las coordenadas del plano, si se conoce su sitio. */
+export function zonaDe({ rect, recorte }: Medidas): [number, number][] | null {
+  return rect && contorno(recorte).map(([x, y]) => [rect.x + x * rect.ancho, rect.y + y * rect.alto]);
+}
+
+/** Centro de la estancia en el plano. En una L, el de su parte más grande, para que caiga dentro. */
+export function centroDe({ rect, recorte }: Medidas): { x: number; y: number } | null {
+  if (!rect) return null;
+  let [x, y] = [0.5, 0.5];
+  if (recorte) {
+    const [v, h] = ladosDe(recorte.esquina);
+    if (recorte.ancho < recorte.alto) x = h === "izquierda" ? (1 + recorte.ancho) / 2 : (1 - recorte.ancho) / 2;
+    else y = v === "arriba" ? (1 + recorte.alto) / 2 : (1 - recorte.alto) / 2;
+  }
+  return { x: rect.x + x * rect.ancho, y: rect.y + y * rect.alto };
+}
+
 /** Cambia el entrante. Puertas y ventanas siguen en su pared; si cambia la forma, pasan a la que ocupe su sitio. */
 export function conRecorte(m: Medidas, nuevo: Recorte | null): Medidas {
   const recorte = nuevo && { ...nuevo, ancho: entre(nuevo.ancho, 0, MAX_RECORTE), alto: entre(nuevo.alto, 0, MAX_RECORTE) };

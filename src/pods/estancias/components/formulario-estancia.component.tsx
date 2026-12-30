@@ -14,13 +14,12 @@ export interface DatosEstancia {
   encargo?: Encargo;
   falta: Falta["dato"] | null;
   onEditar: (cambios: Partial<Estancia>) => void;
-  onQuitar: () => void;
   onDisenar: () => void;
 }
 
 /** Contenido del popup: los datos de una estancia, para verlos y corregirlos. */
-export function FormularioEstancia({ idDatos, estancia, tamano, encargo, falta, onEditar, onQuitar, onDisenar }: DatosEstancia & { idDatos: string }) {
-  const { nombre, rotulo, superficie } = estancia;
+export function FormularioEstancia({ idDatos, estancia, tamano, encargo, falta, onEditar }: DatosEstancia & { idDatos: string }) {
+  const { nombre, superficie } = estancia;
 
   return (
     <>
@@ -34,14 +33,9 @@ export function FormularioEstancia({ idDatos, estancia, tamano, encargo, falta, 
       </span>
       <div id={idDatos}>
         {tamano && <p className="dimensiones">{tamano}</p>}
-        {rotulo && rotulo !== nombre && <small>En el plano: {rotulo}</small>}
         {encargo && <small className="resumen">{resumir(encargo)}</small>}
       </div>
-      {falta && <p className="aviso" role="alert">{FALTA[falta]}</p>}
-      <div className="acciones-estancia">
-        <button type="button" className="boton" onClick={onDisenar}>Diseñar</button>
-        <button type="button" className="boton claro" onClick={onQuitar}>Quitar</button>
-      </div>
+      {falta ? <p className="aviso" role="alert">{FALTA[falta]}</p> : <small className="tactil">Toca otra vez el nombre para diseñarla.</small>}
     </>
   );
 }

@@ -4,7 +4,7 @@ import type { Plano } from "@/common-app/planos";
 export function Resumen({ plano }: { plano: Plano }) {
   const { estancias, utilDeclarada: util, ocr } = plano;
   if (!estancias.length) {
-    return <p className="aviso">No se ha reconocido ninguna estancia. Prueba con el PDF original o una imagen más nítida, o añádelas a mano.</p>;
+    return <p className="aviso">No se ha reconocido ninguna estancia. Prueba con el PDF original o una imagen más nítida.</p>;
   }
   const { interior, exterior } = sumar(estancias);
   const coincide = cuadra(plano);

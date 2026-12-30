@@ -25,6 +25,13 @@ export const sobreRotulo = (p: { x: number; y: number }, plano: Plano, vista: Re
   "--rotulo": `${((ROTULO * plano.ancho) / vista.ancho) * 100}cqw`,
 });
 
+/** Estilo que lleva una etiqueta centrada en un punto, en la zona visible del plano. */
+export const centradaEn = (p: { x: number; y: number }, vista: Rect) => ({
+  left: `${((p.x - vista.x) / vista.ancho) * 100}%`,
+  top: `${((p.y - vista.y) / vista.alto) * 100}%`,
+  "--alza": "-50%",
+});
+
 /** Zona de la hoja que ocupa la vivienda: sus estancias y los muros que las rodean. Sin muros, la hoja completa. */
 export function encuadrar(plano: Plano): Rect {
   const hoja: Rect = { x: 0, y: 0, ancho: plano.ancho, alto: plano.alto };

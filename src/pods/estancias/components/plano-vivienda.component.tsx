@@ -4,8 +4,15 @@ import type { Plano } from "@/common-app/planos";
 import { separar } from "../etiqueta.business";
 import "@/common-app/components/plano.styles.css";
 
-/** La zona visible del plano, con las etiquetas de las estancias encima. */
-export function PlanoVivienda({ plano, vista, rects, children }: { plano: Plano; vista: Rect; rects: Record<string, Rect | null>; children: ReactNode }) {
+/** La zona visible del plano, con las etiquetas de las estancias encima. La de la estancia iluminada se colorea. */
+export function PlanoVivienda({ plano, vista, rects, zonas, iluminada, children }: {
+  plano: Plano;
+  vista: Rect;
+  rects: Record<string, Rect | null>;
+  zonas: { id: number; puntos: [number, number][] }[];
+  iluminada: number | null;
+  children: ReactNode;
+}) {
   const marco = useRef<HTMLDivElement>(null);
 
   function repartir() {
@@ -45,6 +52,9 @@ export function PlanoVivienda({ plano, vista, rects, children }: { plano: Plano;
           src={plano.imagen} alt="Plano elegido"
           style={{ width: `${(plano.ancho / vista.ancho) * 100}%`, left: `${(-vista.x / vista.ancho) * 100}%`, top: `${(-vista.y / vista.alto) * 100}%` }}
         />
+        <svg className="zonas" viewBox={`${vista.x} ${vista.y} ${vista.ancho} ${vista.alto}`} preserveAspectRatio="none" aria-hidden="true">
+          {zonas.map(({ id, puntos }) => <polygon key={id} className={id === iluminada ? "iluminada" : undefined} points={puntos.join(" ")} />)}
+        </svg>
       </div>
       {children}
     </div>

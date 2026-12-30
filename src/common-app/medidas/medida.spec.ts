@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Estancia } from "@/common-app/estancias";
 import {
   aDistancia, anadirHueco, avisoDeMedidas, conCotas, conForma, conRecorte, conRect, contorno, distancia, enPared, escalaDeReferencia, escribirEntrante,
-  escribirTamano, estimarEscala, formaDe, formatoTamano, largoDePared, medir, mover, moverEntrante, problemaDeHueco, superficieDe, rectInicial, SIN_MEDIDAS, type Escala, type Hueco, type Medidas, type Recorte, type Rect,
+  escribirTamano, estimarEscala, formaDe, formatoTamano, largoDePared, medir, mover, moverEntrante, problemaDeHueco, superficieDe, rectInicial, SIN_MEDIDAS, centroDe, zonaDe, type Escala, type Hueco, type Medidas, type Recorte, type Rect,
 } from "./index";
 
 const estancia = (id: number, superficie: number): Estancia => ({ id, nombre: `E${id}`, rotulo: "", superficie, exterior: false, posicion: null });
@@ -150,6 +150,21 @@ describe("estancias en L", () => {
     expect(avisoDeMedidas(estancia(9, 10), enL, ref)).toBe("escala");
     const escritas = { ...enL, escritas: { ancho: 4, largo: 4 } };
     expect([avisoDeMedidas(salon, escritas, null), avisoDeMedidas(estancia(9, 16), escritas, null)]).toEqual([null, "superficie"]);
+  });
+
+  it("da su zona en el plano, sin la esquina que falta", () => {
+    const rect = { x: 100, y: 50, ancho: 400, alto: 200 };
+    expect(zonaDe({ ...SIN_MEDIDAS, rect })).toEqual([[100, 50], [500, 50], [500, 250], [100, 250]]);
+    expect(zonaDe({ ...SIN_MEDIDAS, rect, recorte })).toEqual([[200, 50], [500, 50], [500, 250], [100, 250], [100, 150], [200, 150]]);
+    expect(zonaDe(SIN_MEDIDAS)).toBeNull();
+  });
+
+  it("tiene el centro en su parte más grande", () => {
+    const rect = { x: 100, y: 50, ancho: 400, alto: 200 };
+    expect(centroDe({ ...SIN_MEDIDAS, rect })).toEqual({ x: 300, y: 150 });
+    expect(centroDe({ ...SIN_MEDIDAS, rect, recorte })).toEqual({ x: 350, y: 150 }); // entrante de 1/4 × 1/2 arriba a la izquierda
+    expect(centroDe({ ...SIN_MEDIDAS, rect, recorte: { esquina: "abajo-derecha", ancho: 0.5, alto: 0.25 } })).toEqual({ x: 300, y: 125 });
+    expect(centroDe(SIN_MEDIDAS)).toBeNull();
   });
 
   it("tiene seis paredes en cualquiera de sus esquinas", () => {
