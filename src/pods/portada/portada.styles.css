@@ -4,7 +4,7 @@
 .entradas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1.6rem; }
 .portada .boton:not(.claro) { background: var(--cal); border-color: var(--cal); color: var(--tinta); }
 .portada .boton:not(.claro):hover, .portada .selector:hover .boton:not(.claro) { background: var(--luz); border-color: var(--luz); }
-.portada .nota { color: var(--salvia); }
+.portada .nota { color: var(--arena); }
 .portada .enlace { color: var(--cal); }
 .portada .avisos { max-width: 27rem; }
 @media (max-width: 60rem) {

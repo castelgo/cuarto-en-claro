@@ -1,5 +1,5 @@
 .opcion { position: relative; display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.45rem 0.6rem; border: 1px solid transparent; line-height: 1.35; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
-.estilos .opcion { padding-block: 0.65rem; border-bottom-color: var(--salvia); font-weight: 600; }
+.estilos .opcion { padding-block: 0.65rem; border-bottom-color: var(--arena); font-weight: 600; }
 .opcion input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .opcion svg { flex: none; width: 1.15rem; height: 1.15rem; margin-top: 0.15rem; border: 1px solid var(--borde); fill: none; stroke: transparent; stroke-width: 2; }
 .opcion [type="radio"] + svg { border-radius: 50%; }

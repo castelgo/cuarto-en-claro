@@ -1,13 +1,13 @@
 :root {
-  --tinta: #17392f; /* verde pino */
-  --cal: #f3f6f1;
-  --bruma: #e4ebe3;
-  --salvia: #c3cfc6;
-  --borde: #7b8d83;
-  --musgo: #52665c;
-  --luz: #ffdd57;
-  --aviso: #853712;
-  --aviso-fondo: #fbe9e1;
+  --tinta: #3f2a1d; /* nogal */
+  --cal: #f8f4ed; /* lino */
+  --bruma: #ece4d8;
+  --arena: #e0d2be;
+  --borde: #8f7c6b;
+  --corteza: #69533f;
+  --luz: #c5d86d; /* pistacho */
+  --aviso: #8f2416;
+  --aviso-fondo: #f7d9cf;
   --foco: var(--tinta);
   --texto-s: 0.95rem;
   --texto-m: 1.1rem;
@@ -26,20 +26,20 @@ h3 { font-size: var(--texto-l); font-weight: 550; line-height: 1.2; letter-spaci
 button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; border-radius: 0; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--foco); outline-offset: 3px; }
-.boton { display: inline-block; padding: 0.8rem 1.5rem; border: 1px solid var(--tinta); background: var(--tinta); color: var(--cal); font-weight: 600; white-space: nowrap; transition: background 0.15s, color 0.15s; }
+.boton { display: inline-block; padding: 0.8rem 1.5rem; border: 1px solid var(--tinta); border-radius: 0.5rem; background: var(--tinta); color: var(--cal); font-weight: 600; white-space: nowrap; transition: background 0.15s, color 0.15s; }
 .boton:hover, .selector:hover .boton { background: var(--luz); color: var(--tinta); }
 /* Acción secundaria: texto subrayado, sin caja. */
-.boton.claro, .enlace { padding: 0; border: 0; background: none; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+.boton.claro, .enlace { padding: 0; border: 0; border-radius: 0; background: none; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
 .boton.claro { padding-block: 0.5rem; }
 .boton.claro:hover, .selector:hover .boton.claro, .enlace:hover { background: none; color: inherit; text-decoration-thickness: 3px; }
 .boton:disabled { opacity: 0.55; cursor: default; }
 .boton.claro:disabled:hover { text-decoration-thickness: 1px; }
 .aviso { margin-top: 1rem; padding: 0.7rem 0.9rem; background: var(--aviso-fondo); color: var(--aviso); font-size: var(--texto-s); }
-.nota { max-width: 26rem; margin-top: 1.2rem; font-size: var(--texto-s); color: var(--musgo); }
+.nota { max-width: 26rem; margin-top: 1.2rem; font-size: var(--texto-s); color: var(--corteza); }
 .nota + .nota { margin-top: 0.5rem; }
 .suma strong { font-weight: 600; font-variant-numeric: tabular-nums; }
-.correcto { color: var(--musgo); }
-small { display: block; font-size: var(--texto-s); color: var(--musgo); }
+.correcto { color: var(--corteza); }
+small { display: block; font-size: var(--texto-s); color: var(--corteza); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }

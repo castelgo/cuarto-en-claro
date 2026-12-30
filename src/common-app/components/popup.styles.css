@@ -1,7 +1,7 @@
 .popup-posicion { z-index: 1; }
-/* Sobre salvia, los textos y líneas secundarios se oscurecen para que se lean. */
-.popup { --musgo: var(--tinta); --borde: color-mix(in srgb, var(--tinta) 65%, transparent); }
-.popup { position: relative; width: 17.5rem; padding: 1rem 1.1rem 0.9rem; border: 1px solid var(--tinta); border-radius: 0.875rem; background: var(--salvia); color: var(--tinta); cursor: default; }
+/* Sobre arena, los textos y líneas secundarios se oscurecen para que se lean. */
+.popup { --corteza: var(--tinta); --borde: color-mix(in srgb, var(--tinta) 65%, transparent); }
+.popup { position: relative; width: 17.5rem; padding: 1rem 1.1rem 0.9rem; border: 1px solid var(--tinta); border-radius: 0.875rem; background: var(--arena); color: var(--tinta); cursor: default; }
 .popup:focus { outline: 0; }
 /* El hueco hasta su ancla cuenta como popup, para no salir de él al cruzarlo con el ratón. */
 .popup::before { content: ""; position: absolute; inset: -0.5rem; z-index: -1; }

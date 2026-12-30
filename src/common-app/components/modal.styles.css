@@ -1,6 +1,6 @@
 .modal { position: relative; z-index: 10; }
 .modal-fondo { position: fixed; inset: 0; background: color-mix(in srgb, var(--tinta) 80%, transparent); }
-.modal-ventana { position: fixed; inset: 0; margin: auto; width: min(32rem, calc(100vw - 2.5rem)); height: fit-content; max-height: calc(100vh - 2.5rem); overflow: auto; padding: clamp(1.5rem, 5vw, 2.5rem); background: var(--cal); color: var(--tinta); }
+.modal-ventana { position: fixed; inset: 0; margin: auto; width: min(32rem, calc(100vw - 2.5rem)); height: fit-content; max-height: calc(100vh - 2.5rem); overflow: auto; padding: clamp(1.5rem, 5vw, 2.5rem); border-radius: 0.875rem; background: var(--cal); color: var(--tinta); }
 .modal-ventana h2 { font-size: clamp(2rem, 5vw, 2.6rem); }
 .modal-ventana p { margin-top: 1rem; }
 .modal-acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.6rem 1.8rem; margin-top: 2rem; }

@@ -1,7 +1,7 @@
 .popup input { width: 100%; padding: 0.15rem 0; border: 0; border-bottom: 1px solid var(--borde); background: transparent; }
 .popup input:hover { border-color: var(--tinta); }
 .popup input:focus { outline: 0; border-color: var(--tinta); box-shadow: 0 1px 0 var(--tinta), 0 3px 0 var(--luz); }
-.popup input::placeholder { color: var(--musgo); }
+.popup input::placeholder { color: var(--corteza); }
 .popup .nombre { font-weight: 600; text-overflow: ellipsis; }
 .popup .cifra { display: flex; align-items: baseline; gap: 0.4rem; margin-block: 0.4rem 0.6rem; }
 .popup .superficie { width: 5rem; font-variant-numeric: tabular-nums; appearance: textfield; }

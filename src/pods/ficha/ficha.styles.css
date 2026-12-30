@@ -3,16 +3,16 @@
 .ficha .cabecera h2 { grid-column: 1 / -1; margin: 0; font-size: clamp(2.6rem, 6.4vw, 5rem); line-height: 0.95; overflow-wrap: anywhere; }
 .ficha h2:focus { outline: 0; }
 .cabecera .suma { font-size: var(--texto-l); letter-spacing: -0.02em; }
-.alcance { font-size: var(--texto-s); color: var(--musgo); }
+.alcance { font-size: var(--texto-s); color: var(--corteza); }
 .lateral .plano { position: relative; top: 0; }
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .ficha > section > * + * { margin-top: 2.4rem; }
 legend, .notas label { display: block; padding: 0; font-size: var(--texto-l); font-weight: 550; line-height: 1.2; letter-spacing: -0.02em; }
-.ayuda { font-size: var(--texto-s); color: var(--musgo); }
+.ayuda { font-size: var(--texto-s); color: var(--corteza); }
 .usos { display: flex; flex-wrap: wrap; gap: 0.2rem 0.4rem; margin: 0.7rem 0 0 -0.6rem; }
 .estilos { margin-top: 0.8rem; border-top: 1px solid var(--tinta); }
 .notas textarea { display: block; width: 100%; margin: 0.8rem 0 0.3rem; padding: 0.7rem 0.8rem; border: 1px solid var(--borde); background: transparent; resize: vertical; }
-.notas textarea::placeholder { color: var(--musgo); }
+.notas textarea::placeholder { color: var(--corteza); }
 .notas textarea:focus { outline: 2px solid var(--tinta); outline-offset: -1px; }
 @media (max-width: 60rem) {
   .cabecera { display: block; }

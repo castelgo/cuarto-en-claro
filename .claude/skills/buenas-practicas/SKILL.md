@@ -59,12 +59,12 @@ Excepciones a la guía:
 
 - Cada componente importa su `.styles.css`. En `core/theme` solo van las variables, los estilos base y las clases que usa toda la app (`.boton`, `.aviso`).
 - Los colores y los tamaños de letra salen siempre de las variables de `core/theme/theme.styles.css`:
-  - `--tinta` (verde pino): textos, líneas principales y fondo de la portada. `--musgo`: texto secundario.
-  - `--cal`: fondo claro y texto sobre `--tinta`. `--bruma`: fondo suave al pasar el ratón.
-  - `--borde`: borde de campos y casillas. `--salvia`: líneas suaves y texto secundario sobre `--tinta`.
-  - `--luz` (amarillo): solo lo activo y la luz. Sobre fondo claro va siempre con texto o borde `--tinta`.
+  - `--tinta` (nogal): textos, líneas principales y fondo de la portada. `--corteza`: texto secundario.
+  - `--cal` (lino): fondo claro y texto sobre `--tinta`. `--bruma`: fondo suave al pasar el ratón.
+  - `--borde`: borde de campos y casillas. `--arena`: fondo de los popups, líneas suaves y texto secundario sobre `--tinta`.
+  - `--luz` (pistacho): solo lo activo y la luz. Sobre fondo claro va siempre con texto o borde `--tinta`.
   - `--texto-s`, `--texto-m` y `--texto-l`; los títulos tienen su propio tamaño fluido.
-- Se separa con líneas y espacio: esquinas rectas, sin sombras ni tarjetas. Solo lo que flota (popups y modales) lleva fondo y borde propios. Los círculos son solo para puntos de ajuste y opciones excluyentes.
+- Se separa con líneas y espacio: esquinas rectas salvo en popups, modales y botones con fondo, sin sombras ni tarjetas. Solo lo que flota (popups y modales) lleva fondo y borde propios. Los círculos son solo para puntos de ajuste y opciones excluyentes.
 - Una acción principal lleva `.boton`; las secundarias, `.boton claro` o `.enlace` (texto subrayado).
 - Contraste mínimo: 4,5:1 en textos y 3:1 en controles y foco. Un fondo oscuro cambia `--foco` a `--luz`.
 - Toda animación respeta «reducir movimiento», y su estado sin animar es el final. Si dura más de 5 segundos, se puede pausar.
