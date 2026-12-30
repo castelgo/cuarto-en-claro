@@ -42,7 +42,7 @@ En la ficha, pulsa «Marcar en el plano» y ajusta el rectángulo a las paredes 
 
 ## Puertas y ventanas
 
-La app las busca en los huecos de los muros y las muestra en la ficha de cada estancia. Es ventana si varias líneas cruzan el hueco de lado a lado, y puerta si queda libre. De las puertas lee también hacia dónde abren, por su arco, o si son correderas.
+La app las busca en los huecos de los muros y las muestra en la ficha de cada estancia. Es ventana si varias líneas cruzan el hueco de lado a lado, y puerta si queda libre. De las puertas lee también hacia dónde abren, por su arco, o si son correderas. En el plano, las ventanas van en azul y las puertas en teja, como indica su leyenda.
 
 Pulsa una para cambiar su tipo o cómo abre, o para quitarla. Una puerta entre dos estancias es la misma en las dos. Hace falta que los muros estén dibujados con relleno; todavía no se pueden añadir a mano.
 

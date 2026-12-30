@@ -22,7 +22,7 @@ La interfaz SHALL usar fondos lisos y una sola tipografía, geométrica y con po
 - **THEN** su nombre es el texto más grande de la pantalla y se lee entero, también en móvil
 
 ### Requirement: Pistacho para lo activo
-El sistema SHALL usar el verde pistacho como único color de acento, para representar la luz y lo que está activo. Los avisos usan un color propio.
+El sistema SHALL usar el verde pistacho como único color de acento, para representar la luz y lo que está activo. Los avisos usan un color propio, y las puertas y ventanas del plano, los de su leyenda.
 
 #### Scenario: Estancia activa
 - **WHEN** está abierto el popup de una estancia
@@ -52,7 +52,7 @@ La app SHALL identificarse con un logo vectorial: una habitación en planta con 
 - **THEN** se usa la versión con fondo propio y se distinguen la C y la puerta
 
 ### Requirement: Paleta
-La interfaz SHALL usar un marrón nogal muy oscuro para textos, líneas y fondos oscuros, y un tono lino muy claro para los fondos claros. Aparte de sus tonos intermedios y del vídeo de la portada, solo SHALL añadir el verde pistacho de acento y el color de los avisos.
+La interfaz SHALL usar un marrón nogal muy oscuro para textos, líneas y fondos oscuros, y un tono lino muy claro para los fondos claros. Aparte de sus tonos intermedios y del vídeo de la portada, solo SHALL añadir el verde pistacho de acento, el color de los avisos y, únicamente sobre el plano y en su leyenda, un azul para las ventanas y un teja para las puertas.
 
 #### Scenario: Pantallas de trabajo
 - **WHEN** el usuario ve la página de estancias o una ficha
@@ -60,7 +60,7 @@ La interfaz SHALL usar un marrón nogal muy oscuro para textos, líneas y fondos
 
 #### Scenario: Plano leído
 - **WHEN** se muestra un plano con fondo blanco
-- **THEN** su fondo se confunde con el de la página, sin marco, y su dibujo se sigue leyendo
+- **THEN** su fondo toma el color de la página y su dibujo se sigue leyendo
 
 ### Requirement: Portada con vídeo
 La portada SHALL ocupar toda la ventana, con un vídeo de fondo sin sonido de una habitación vacía en la que entra la luz, en bucle y teñido de nogal. El vídeo SHALL servirse desde la propia app, MUST NOT retrasar el uso de la portada y SHALL poder pausarse.
@@ -101,7 +101,7 @@ Los textos SHALL tener un contraste mínimo de 4,5:1 con su fondo, y los control
 - **THEN** el contorno del foco se ve con claridad sobre el fondo oscuro
 
 ### Requirement: Líneas y esquinas
-La interfaz SHALL separar y agrupar con líneas finas, espacio y tamaño de letra, con esquinas rectas salvo en popups, modales, botones y nombres, y sin sombras ni tarjetas, salvo en los nombres accionables. Los círculos son solo para puntos de ajuste y opciones excluyentes. Solo lo que flota, como un popup o un modal, SHALL llevar fondo propio y esquinas redondeadas. Los popups SHALL tener además un color de fondo distinto del de la página y del de los nombres del plano, y borde fino.
+La interfaz SHALL separar y agrupar con líneas finas, espacio y tamaño de letra, con esquinas rectas salvo en popups, modales, tarjetas, botones y nombres, y sin sombras, salvo en los nombres accionables. Los círculos son solo para puntos de ajuste y opciones excluyentes. Aparte de las tarjetas, solo lo que flota, como un popup o un modal, SHALL llevar fondo propio y esquinas redondeadas.
 
 #### Scenario: Popup sobre el plano
 - **WHEN** se abre el popup de una estancia
@@ -109,7 +109,7 @@ La interfaz SHALL separar y agrupar con líneas finas, espacio y tamaño de letr
 
 #### Scenario: Medidas en la ficha
 - **WHEN** el usuario ve las medidas de una estancia
-- **THEN** cada valor lleva su nombre encima y una línea debajo, y se puede corregir ahí mismo
+- **THEN** cada valor lleva su nombre al lado y una línea debajo, y se puede corregir ahí mismo
 
 #### Scenario: Acciones de distinta importancia
 - **WHEN** una pantalla ofrece una acción principal y otras secundarias
@@ -163,3 +163,10 @@ Los nombres de las estancias que llevan al diseño SHALL parecer botones: esquin
 #### Scenario: Nombre que no lleva a ningún sitio
 - **WHEN** el nombre se muestra en la ficha, sobre el plano ampliado
 - **THEN** tiene las esquinas redondeadas pero no lleva flecha ni relieve
+
+### Requirement: Tarjetas
+La interfaz SHALL usar tarjetas solo para separar zonas de distinta función en una misma pantalla, sin sombras y sin anidarlas. Su fondo SHALL distinguir para qué sirve cada una.
+
+#### Scenario: Tarjetas de la ficha
+- **WHEN** el usuario ve la ficha de una estancia
+- **THEN** el plano va en una tarjeta de fondo lino con borde fino y la configuración en otra de un tono algo más oscuro, ambas con las esquinas redondeadas
