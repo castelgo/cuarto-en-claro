@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import {
-  avisoDeMedidas, conCotas, corregidas, escribirTamano, formaDe, superficieDe,
-  type Escala, type Medidas, type Tamano,
+  avisoDeMedidas, conCotas, corregidas, escribirTamano, formaDe, PLAZO_SEGUIDO, superficieDe,
+  type Escala, type Gesto, type Medidas, type Tamano,
 } from "@/common-app/medidas";
 import { formatoM2, type Estancia } from "@/common-app/estancias";
 import "./panel-medidas.styles.css";
@@ -33,13 +33,13 @@ export function PanelMedidas({ estancia, medidas, tamano, referencia, onCambio }
   medidas: Medidas;
   tamano: Tamano | null;
   referencia: Escala | null;
-  onCambio: (m: Medidas) => void;
+  onCambio: (m: Medidas, gesto?: Gesto) => void;
 }) {
   const { rect, escritas, cotas, usaCotas } = medidas;
   const aviso = avisoDeMedidas(estancia, medidas, referencia);
   const maximo = formaDe(medidas) === "rectangulo" ? "" : " máximo";
   const valor = (lado: "ancho" | "largo") => (escritas ? escritas[lado] : (tamano?.[lado].toFixed(2) ?? null));
-  const handleTamanoCambio = (lado: "ancho" | "largo", n: number | null) => onCambio(escribirTamano(medidas, tamano, lado, n));
+  const handleTamanoCambio = (lado: "ancho" | "largo", n: number | null) => onCambio(escribirTamano(medidas, tamano, lado, n), { id: `campo ${lado}`, plazo: PLAZO_SEGUIDO });
 
   const volver = cotas && (
     <button type="button" className="enlace" onClick={() => onCambio(conCotas(cotas, estancia.superficie))}>{cotas.deMuros ? "Volver a las del plano" : "Volver a las cotas"}</button>

@@ -48,4 +48,6 @@
   /* En una franja propia: en un plano tan pequeño taparía los tiradores. */
   .con-herramientas { padding-bottom: 3.6rem; }
   .herramientas { right: 0; bottom: 0; grid-auto-flow: column; }
+  /* Encima, para no tapar el icono de al lado. */
+  .herramientas .boton-icono::after { top: auto; right: 0; bottom: calc(100% + 0.6rem); translate: 0; }
 }

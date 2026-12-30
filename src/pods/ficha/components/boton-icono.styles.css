@@ -1,5 +1,7 @@
 .boton-icono { position: relative; width: 2.6rem; height: 2.6rem; padding: 0.6rem; border: 0; border-radius: 0.5rem; background: transparent; color: var(--cal); transition: background 0.15s, color 0.15s; }
 .boton-icono:hover, .boton-icono.activo { background: var(--luz); color: var(--tinta); }
+/* Apagado: no hay nada que hacer con él ahora. */
+.boton-icono[aria-disabled] { background: transparent; color: color-mix(in srgb, var(--cal) 38%, var(--tinta)); cursor: default; }
 .boton-icono:focus-visible { outline-color: var(--luz); outline-offset: -2px; }
 .boton-icono svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 /* Su nombre, hacia el lado del plano. */

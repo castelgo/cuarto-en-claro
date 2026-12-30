@@ -37,7 +37,7 @@ En la ficha, pulsa «Marcar en el plano» y ajusta el rectángulo a las paredes 
 
 - Si el plano no tiene cotas, empieza por una estancia rectangular. Sirve de referencia para comprobar las demás.
 - Si las cotas, los muros y los m² indican que una estancia es una L, aparece ya sin esa esquina.
-- Los pilares y bloques macizos de los rincones también se descuentan solos. Puede faltar una esquina en cada rincón: con «Ajustar en el plano» las mueves, las añades con «+» y las quitas con «×».
+- Los pilares y bloques macizos de los rincones también se descuentan solos. Puede faltar una esquina en cada rincón: con «Ajustar en el plano» las mueves, las añades con «+» y las quitas con «×». Mientras ajustas puedes deshacer y rehacer cada paso, con sus iconos o con Ctrl+Z y Ctrl+Y.
 - Los muros y pilares con relleno oscuro o gris se reconocen en el dibujo y no se cubren. También sirven para completar una estancia cuando sus cotas no la cubren entera, o para deducirla si no tiene cotas y el resto del plano sí.
 
 ## Puertas y ventanas

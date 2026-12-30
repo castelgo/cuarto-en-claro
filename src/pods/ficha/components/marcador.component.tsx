@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import type { Estancia } from "@/common-app/estancias";
 import {
-  avisoDeMedidas, centroDe, conRecorte, conRect, contorno, esquinaDe, esquinasLibres, estimarEscala, horizontal, ladoDe, mover, moverRecorte, recortar, rectInicial, sinRecorte, tramo, verticeDe,
-  type Escala, type Esquina, type Lado, type Medidas, type Pared, type Recorte, type Rect,
+  avisoDeMedidas, centroDe, conRecorte, conRect, contorno, esquinaDe, esquinasLibres, estimarEscala, horizontal, ladoDe, mover, moverRecorte, PLAZO_SEGUIDO, recortar, rectInicial, sinRecorte, tramo, verticeDe,
+  type Escala, type Esquina, type Gesto, type Lado, type Medidas, type Pared, type Recorte, type Rect,
 } from "@/common-app/medidas";
 import { centradaEn, huecosDe, sobreRotulo, type Plano } from "@/common-app/planos";
 import { BotonIcono } from "./boton-icono.component";
@@ -54,16 +54,19 @@ function acercar(plano: Plano, { posicion, superficie }: Estancia, rect: Rect | 
   return { x: dentro(centro.x - ancho / 2, plano.ancho - ancho), y: dentro(centro.y - alto / 2, plano.alto - alto), ancho, alto };
 }
 
-interface Inicio { x: number; y: number; medidas: Medidas }
+interface Inicio { x: number; y: number; medidas: Medidas; gesto: Gesto }
 
-export function Marcador({ plano, estancia, medidas, referencia, editando, onEditar, onCambio, onHueco }: {
+export function Marcador({ plano, estancia, medidas, referencia, editando, onEditar, onDeshacer, onRehacer, onCambio, onHueco }: {
   plano: Plano;
   estancia: Estancia;
   medidas: Medidas;
   referencia: Escala | null;
   editando: boolean;
   onEditar: (v: boolean) => void;
-  onCambio: (m: Medidas) => void;
+  /** Vacíos si no hay nada que deshacer o rehacer. */
+  onDeshacer: (() => void) | null;
+  onRehacer: (() => void) | null;
+  onCambio: (m: Medidas, gesto?: Gesto) => void;
   onHueco: (id: number, cambios: CambiosHueco) => void;
 }) {
   const { rect, recortes } = medidas;
@@ -156,7 +159,7 @@ export function Marcador({ plano, estancia, medidas, referencia, editando, onEdi
     onPointerDown: (e: PointerEvent<HTMLElement>) => {
       if (e.button !== 0 || !rect) return;
       e.currentTarget.setPointerCapture(e.pointerId);
-      arrastre.current = { x: e.clientX, y: e.clientY, medidas };
+      arrastre.current = { x: e.clientX, y: e.clientY, medidas, gesto: { id: `arrastre ${e.timeStamp}`, plazo: Infinity } };
     },
     onPointerMove: (e: PointerEvent) => { if (arrastre.current) mueve(e, arrastre.current); },
     onPointerUp: () => { arrastre.current = null; },
@@ -175,14 +178,14 @@ export function Marcador({ plano, estancia, medidas, referencia, editando, onEdi
     ...alArrastrar((e, inicio) => {
       const unidad = vista.ancho / marco.current!.clientWidth;
       const [dx, dy] = [(e.clientX - inicio.x) * unidad, (e.clientY - inicio.y) * unidad];
-      if (dx || dy) onCambio(desplazar(inicio.medidas, lados, dx, dy));
+      if (dx || dy) onCambio(desplazar(inicio.medidas, lados, dx, dy), inicio.gesto);
     }),
     onKeyDown: (e: KeyboardEvent) => {
       const flecha = FLECHAS[e.key];
       if (!flecha || !rect) return;
       e.preventDefault();
       const paso = plano.ancho * (e.shiftKey ? 0.01 : 0.001);
-      onCambio(desplazar(medidas, lados, flecha[0] * paso, flecha[1] * paso));
+      onCambio(desplazar(medidas, lados, flecha[0] * paso, flecha[1] * paso), { id: `teclas ${lados.join()}`, plazo: PLAZO_SEGUIDO });
     },
   });
 
@@ -249,6 +252,8 @@ export function Marcador({ plano, estancia, medidas, referencia, editando, onEdi
           )}
         </div>
         <div className="herramientas">
+          {editando && <BotonIcono icono="deshacer" nombre="Deshacer" atajo="Ctrl+Z" onClick={onDeshacer} />}
+          {editando && <BotonIcono icono="rehacer" nombre="Rehacer" atajo="Ctrl+Y" onClick={onRehacer} />}
           {(cerca || acercada) && <BotonIcono icono={cerca ? "alejar" : "acercar"} nombre={cerca ? "Ver plano completo" : "Acercar"} onClick={() => setCerca(cerca ? null : acercada)} />}
           <BotonIcono
             icono={editando ? "listo" : "ajustar"} activo={editando} nombre={editando ? "Listo" : rect ? "Ajustar en el plano" : "Marcar en el plano"}

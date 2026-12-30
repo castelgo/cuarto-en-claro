@@ -4,6 +4,7 @@ import { formatoM2, type Estancia } from "@/common-app/estancias";
 import { formatoTamano, medir, type Escala, type Medidas } from "@/common-app/medidas";
 import type { Plano } from "@/common-app/planos";
 import { Marcador, Opcion, PanelMedidas, type CambiosHueco } from "./components";
+import { useHistorial } from "./historial.hook";
 import "./ficha.styles.css";
 
 export function Ficha({ plano, estancia, encargo, onCambio, medidas, referencia, onMedidas, onHueco, onVolver }: {
@@ -24,7 +25,12 @@ export function Ficha({ plano, estancia, encargo, onCambio, medidas, referencia,
   const [editando, setEditando] = useState(false);
   const [mirado, setMirado] = useState<string | null>(null); // estilo bajo el ratón
   const tamano = medir(estancia, medidas, referencia);
-  const comunes = { estancia, medidas, referencia, onCambio: onMedidas };
+  const historial = useHistorial(medidas, onMedidas, editando);
+  const comunes = { estancia, medidas, referencia, onCambio: historial.cambiar };
+  const handleEditar = (v: boolean) => {
+    setEditando(v);
+    historial.olvidar();
+  };
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -76,7 +82,7 @@ export function Ficha({ plano, estancia, encargo, onCambio, medidas, referencia,
         {tamano && <p className="dimensiones">{formatoTamano(tamano)}</p>}
       </div>
       <div className="lateral">
-        <Marcador {...comunes} plano={plano} editando={editando} onEditar={setEditando} onHueco={onHueco} />
+        <Marcador {...comunes} plano={plano} editando={editando} onEditar={handleEditar} onDeshacer={historial.deshacer} onRehacer={historial.rehacer} onHueco={onHueco} />
       </div>
       <div className="panel">
         <PanelMedidas {...comunes} tamano={tamano} />

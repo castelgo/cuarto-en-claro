@@ -1,0 +1,5 @@
+- [x] 1.1 Historial de medidas con deshacer, rehacer, límite y unión de cambios seguidos, con pruebas
+- [x] 1.2 Un paso por arrastre, y registrar también los cambios de «Medidas» durante el ajuste
+- [x] 1.3 Iconos en la pastilla y atajos de teclado
+- [x] 1.4 Comprobar tipos, pruebas, compilación, specs y recorridos, que los iconos no tapen puntos y el móvil
+- [x] 1.5 Actualizar el README
