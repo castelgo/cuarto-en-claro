@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ajustarAMuros, ampliarConMuros, detectarMuros, formaPorMuros } from "./muro.business";
+import { ajustarAMuros, ampliarConMuros, detectarMuros, formaPorMuros, rinconesMacizos } from "./muro.business";
 import { conCotas, conCotasNuevas, type Rect } from "@/common-app/medidas";
 
 const W = 120, H = 100;
@@ -88,9 +88,35 @@ describe("ampliarConMuros", () => {
     const nuevas = ampliarConMuros(a, 11.5, muros);
     const puerta = { id: 1, tipo: "puerta" as const, pared: "abajo" as const, centro: 0.25, ancho: 0.8 };
     const m = conCotasNuevas({ ...conCotas(a, 11.5), huecos: [puerta] }, nuevas);
-    expect([m.rect, m.recorte, m.huecos[0]!.pared]).toEqual([nuevas.rect, nuevas.recorte, "entrante-h"]);
+    expect([m.rect, m.recortes, m.huecos[0]!.pared]).toEqual([nuevas.rect, [nuevas.recorte], "abajo-izquierda-h"]);
     const propias = { ...conCotas(a, 11.5), usaCotas: false, rect: r(0, 0, 50, 50) };
     expect(conCotasNuevas(propias, nuevas)).toEqual({ ...propias, cotas: nuevas });
+  });
+});
+
+describe("rinconesMacizos", () => {
+  // Estancia de 3 × 4 m a 100 puntos por metro, con un pilar de 0,56 × 0,17 m.
+  const a = { rect: r(1000, 1000, 300, 400), tamano: { ancho: 3, largo: 4 } };
+  const paredes = [r(980, 980, 340, 19), r(980, 980, 21, 440), r(1300, 980, 20, 440)];
+  const pilar = r(1001, 999, 55, 18);
+
+  it("quita el pilar de un rincón, en cualquiera de ellos", () => {
+    const [uno, ...mas] = rinconesMacizos(a, 11.9, [...paredes, pilar]);
+    expect([uno!.esquina, (uno!.ancho * 3).toFixed(2), (uno!.alto * 4).toFixed(2), mas.length]).toEqual(["arriba-izquierda", "0.56", "0.17", 0]);
+    const girar = (m: Rect) => r(2300 - m.x - m.ancho, 2400 - m.y - m.alto, m.ancho, m.alto);
+    expect(rinconesMacizos(a, 11.9, [...paredes, pilar].map(girar)).map((c) => c.esquina)).toEqual(["abajo-derecha"]);
+  });
+
+  it("reconoce un pilar partido en varias piezas", () => {
+    const [uno] = rinconesMacizos(a, 11.9, [r(980, 980, 40, 37), r(1020, 980, 36, 37), ...paredes]);
+    expect([(uno!.ancho * 3).toFixed(2), (uno!.alto * 4).toFixed(2)]).toEqual(["0.56", "0.17"]);
+  });
+
+  it("no inventa esquinas", () => {
+    expect(rinconesMacizos(a, 12, paredes)).toEqual([]);
+    expect(rinconesMacizos(a, 12, [...paredes, r(1100, 1000, 50, 20), r(1000, 1000, 50, 7)])).toEqual([]); // en mitad de la pared, o muy fino
+    expect(rinconesMacizos(a, 12, [...paredes, r(1000, 1000, 100, 100)])).toEqual([]); // no cuadran los m²
+    expect(rinconesMacizos({ ...a, recorte: { esquina: "arriba-izquierda", ancho: 0.3, alto: 0.3 } }, 10.9, [...paredes, pilar])).toEqual([]);
   });
 });
 

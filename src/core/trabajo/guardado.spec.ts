@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ENCARGO_VACIO } from "@/common-app/encargos";
 import { elegirDatos, validarDatos } from "./guardado.business";
 import { VERSION, type Datos } from "./trabajo.model";
-import { SIN_MEDIDAS } from "@/common-app/medidas";
+import { SIN_MEDIDAS, type Medidas } from "@/common-app/medidas";
 
 const datos = (mas: Partial<Datos> = {}): Datos => ({
   version: VERSION, lectura: 7, cuando: 100, tocado: false,
@@ -19,11 +19,14 @@ describe("validarDatos", () => {
     expect(validarDatos(JSON.parse(JSON.stringify(datos())))).toBe(true);
   });
 
-  it("acepta medidas anteriores a la forma de L y rechaza un entrante imposible", () => {
-    const { recorte: _, ...antiguas } = SIN_MEDIDAS;
+  it("acepta medidas anteriores y rechaza una esquina imposible", () => {
+    const { recortes: _, ...antiguas } = SIN_MEDIDAS;
     const con = (recorte: unknown) => validarDatos({ ...datos(), medidas: { 1: { ...antiguas, recorte } } });
-    expect(validarDatos(datos({ medidas: { 1: antiguas } }))).toBe(true);
+    expect(validarDatos(datos({ medidas: { 1: antiguas as Medidas } }))).toBe(true);
     expect([con({ esquina: "arriba-izquierda", ancho: 0.2, alto: 0.6 }), con({ esquina: "centro", ancho: 0.2, alto: 0.6 }), con({ esquina: "arriba-izquierda", ancho: 2, alto: 0.6 })]).toEqual([true, false, false]);
+    const pilar = { esquina: "arriba-izquierda", ancho: 0.2, alto: 0.1 } as const;
+    const lista = (recortes: unknown) => validarDatos({ ...datos(), medidas: { 1: { ...SIN_MEDIDAS, recortes } } });
+    expect([lista([pilar]), lista([pilar, pilar]), lista([{ ...pilar, alto: 1 }]), lista("dos")]).toEqual([true, false, false, false]);
   });
 
   it("rechaza otra versión y datos incompletos", () => {
@@ -36,6 +39,15 @@ describe("validarDatos", () => {
 });
 
 describe("elegirDatos", () => {
+  it("convierte la única esquina de los trabajos anteriores en una lista", () => {
+    const { recortes: _, ...antiguas } = SIN_MEDIDAS;
+    const recorte = { esquina: "abajo-derecha", ancho: 0.2, alto: 0.6 };
+    const escritas = { ancho: 3, largo: 4, entrante: { ancho: 0.6, largo: 2.4 } };
+    const leidas = elegirDatos(7, { ...datos(), medidas: { 1: { ...antiguas, recorte, escritas }, 2: antiguas } }, null)!.medidas;
+    expect(leidas[1]).toEqual({ ...antiguas, recortes: [recorte], escritas: { ancho: 3, largo: 4, entrantes: { "abajo-derecha": { ancho: 0.6, largo: 2.4 } } } });
+    expect(leidas[2]).toEqual(SIN_MEDIDAS);
+  });
+
   it("prefiere lo más reciente del mismo plano", () => {
     expect(elegirDatos(7, datos(), datos({ cuando: 200 }))?.cuando).toBe(200);
     expect(elegirDatos(7, datos({ cuando: 300 }), datos({ cuando: 200 }))?.cuando).toBe(300);

@@ -1,4 +1,4 @@
-import { MARGEN_SUPERFICIE, type Acotada, type Esquina, type Recorte, type Rect } from "@/common-app/medidas";
+import { ESQUINAS, MARGEN_SUPERFICIE, superficieDe, type Acotada, type Esquina, type Recorte, type Rect } from "@/common-app/medidas";
 
 interface Punto { x: number; y: number }
 /** De 0 a 255. Incluye los muros en gris medio de los planos comerciales. */
@@ -10,6 +10,8 @@ const MAX_PUERTA = 1.6;
 /** Junto a una puerta corredera apenas queda muro a la vista. */
 const MIN_MURO = 0.08;
 const LADO_MINIMO = 0.7;
+/** En metros: lo menos que mide un pilar por cada lado para contar como esquina que falta. */
+const PILAR_MINIMO = 0.1;
 
 /**
  * Muros y pilares: manchas oscuras o grises de al menos «grosor» puntos en ambas direcciones, lo que descarta letras,
@@ -109,6 +111,38 @@ export function ajustarAMuros({ rect: r, tamano, recorte }: Acotada, muros: Rect
     return caras.length ? caras[0]! / total : parte;
   };
   return { ...recorte, ancho: ajustar(false), alto: ajustar(true) };
+}
+
+/**
+ * Rincones de la estancia que ocupa un pilar o un bloque macizo, aparte de la esquina que ya le falta.
+ * No quita los que dejarían la estancia con menos m² de los que tiene.
+ */
+export function rinconesMacizos({ rect: r, tamano, recorte }: Acotada, superficie: number | null, muros: Rect[]): Recorte[] {
+  const metro = r.ancho / tamano.ancho;
+  const holgura = 0.05 * metro; // las caras del dibujo no coinciden al milímetro con las cotas
+  const encontrados: Recorte[] = [];
+  for (const esquina of ESQUINAS) {
+    if (recorte?.esquina === esquina) continue;
+    const [v, h] = esquina.split("-");
+    // Muros vistos desde el rincón: «x» e «y» crecen hacia dentro de la estancia.
+    const piezas = muros.map((m) => ({
+      x1: h === "izquierda" ? m.x - r.x : r.x + r.ancho - m.x - m.ancho, x2: h === "izquierda" ? m.x + m.ancho - r.x : r.x + r.ancho - m.x,
+      y1: v === "arriba" ? m.y - r.y : r.y + r.alto - m.y - m.alto, y2: v === "arriba" ? m.y + m.alto - r.y : r.y + r.alto - m.y,
+    })).filter((p) => p.x2 > 0 && p.y2 > 0 && p.x1 < r.ancho && p.y1 < r.alto);
+    /** Hasta dónde llega lo macizo desde el rincón, siguiendo de cerca uno de sus lados. */
+    const alcance = (tramos: [number, number][]) =>
+      tramos.sort((a, b) => a[0] - b[0]).reduce((fin, [a, b]) => (a <= fin + holgura ? Math.max(fin, b) : fin), 0);
+    const w = alcance(piezas.filter((p) => p.y1 <= holgura && p.y2 > holgura).map((p) => [p.x1, p.x2]));
+    const d = alcance(piezas.filter((p) => p.x1 <= holgura && p.x2 > holgura).map((p) => [p.y1, p.y2]));
+    if (Math.min(w, d) < PILAR_MINIMO * metro || w > r.ancho / 2 || d > r.alto / 2) continue;
+    const lleno = piezas.reduce((s, p) => s + Math.max(0, Math.min(p.x2, w) - Math.max(p.x1, 0)) * Math.max(0, Math.min(p.y2, d) - Math.max(p.y1, 0)), 0);
+    if (lleno < 0.8 * w * d) continue;
+    const nuevo = { esquina, ancho: w / r.ancho, alto: d / r.alto };
+    const queda = superficieDe({ ...tamano, recortes: [...(recorte ? [recorte] : []), ...encontrados, nuevo] });
+    if (superficie && queda < superficie * (1 - MARGEN_SUPERFICIE)) continue;
+    encontrados.push(nuevo);
+  }
+  return encontrados;
 }
 
 /**

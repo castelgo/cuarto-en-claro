@@ -1,8 +1,8 @@
-import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import type { Estancia } from "@/common-app/estancias";
 import {
-  avisoDeMedidas, centroDe, conRecorte, conRect, contorno, estimarEscala, horizontal, ladoDe, mover, moverEntrante, rectInicial, tramo,
-  type Escala, type Lado, type Medidas, type Pared, type Rect,
+  avisoDeMedidas, centroDe, conRecorte, conRect, contorno, esquinaDe, esquinasLibres, estimarEscala, horizontal, ladoDe, mover, moverRecorte, recortar, rectInicial, tramo, verticeDe,
+  type Escala, type Esquina, type Lado, type Medidas, type Pared, type Recorte, type Rect,
 } from "@/common-app/medidas";
 import { centradaEn, sobreRotulo, type Plano } from "@/common-app/planos";
 import { BotonIcono } from "./boton-icono.component";
@@ -15,9 +15,12 @@ const TIRADORES: [string, Lado[]][] = [
   ["esquina superior izquierda", ["arriba", "izquierda"]], ["esquina superior derecha", ["arriba", "derecha"]],
   ["esquina inferior derecha", ["abajo", "derecha"]], ["esquina inferior izquierda", ["abajo", "izquierda"]],
 ];
-const TIRADORES_ENTRANTE: [string, Pared[]][] = [
-  ["lado horizontal del entrante", ["entrante-h"]], ["lado vertical del entrante", ["entrante-v"]], ["esquina del entrante", ["entrante-h", "entrante-v"]],
-];
+const ESQUINA: Record<Esquina, string> = {
+  "arriba-izquierda": "superior izquierda", "arriba-derecha": "superior derecha", "abajo-izquierda": "inferior izquierda", "abajo-derecha": "inferior derecha",
+};
+/** En píxeles: lo que debe medir un lado para que sus puntos de ajuste no se tapen entre sí, y para que quepa el «+». */
+const SITIO_TIRADOR = 48;
+const SITIO_MAS = 90;
 const CSS_LADO = { arriba: "top", derecha: "right", abajo: "bottom", izquierda: "left" } as const;
 const porCiento = (n: number) => `${n * 100}%`;
 const FLECHAS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -56,8 +59,8 @@ export function Marcador({ plano, estancia, medidas, referencia, editando, onEdi
   onEditar: (v: boolean) => void;
   onCambio: (m: Medidas) => void;
 }) {
-  const { rect, recorte } = medidas;
-  const puntos = contorno(recorte);
+  const { rect, recortes } = medidas;
+  const puntos = contorno(recortes);
   const mascara = useId();
   // Muros dentro de lo marcado, en tantos por ciento del rectángulo: ahí no se pinta la estancia.
   const muros = rect
@@ -74,6 +77,12 @@ export function Marcador({ plano, estancia, medidas, referencia, editando, onEdi
   const vista = cerca ?? entero;
   const marco = useRef<HTMLDivElement>(null);
   const arrastre = useRef<Inicio | null>(null);
+  const [anchoMarco, setAnchoMarco] = useState(0);
+  useEffect(() => {
+    const observador = new ResizeObserver(([m]) => setAnchoMarco(m!.contentRect.width));
+    observador.observe(marco.current!);
+    return () => observador.disconnect();
+  }, []);
 
   // El nombre, en el centro de la estancia y sin pasarse de su ancho; si no se conoce su zona, encima del rótulo original.
   const centro = centroDe(medidas);
@@ -86,9 +95,28 @@ export function Marcador({ plano, estancia, medidas, referencia, editando, onEdi
 
   /** Coloca un tirador en el centro de su pared. */
   const enMedio = (p: Pared): CSSProperties => {
-    const { inicio, largo } = tramo(p, recorte);
+    const { inicio, largo } = tramo(p, recortes);
     return { [horizontal(p) ? "left" : "top"]: `calc(${porCiento(inicio + largo / 2)} - 1.1rem)` };
   };
+
+  /** Lo que mide en pantalla una parte del rectángulo. */
+  const enPantalla = (parte: number, eje: "ancho" | "alto") => (rect ? (parte * rect[eje] * anchoMarco) / vista.ancho : 0);
+  /** Puntos de una esquina que falta: sus dos lados y el vértice, que mueve ambos y se queda solo si es muy pequeña. */
+  const tiradoresDe = (r: Recorte): { nombre: string; paredes: Pared[]; clase: string; sitio: CSSProperties }[] => {
+    const [h, v]: [Pared, Pared] = [`${r.esquina}-h`, `${r.esquina}-v`];
+    const caben = enPantalla(r.ancho, "ancho") >= SITIO_TIRADOR && enPantalla(r.alto, "alto") >= SITIO_TIRADOR;
+    const lado = (p: Pared) => ({ paredes: [p], clase: ladoDe(p), sitio: { ...enMedio(p), [CSS_LADO[ladoDe(p)]]: `calc(${porCiento(tramo(p, recortes).fondo)} - 1.95rem)` } });
+    const [x, y] = verticeDe(r);
+    return [
+      ...(caben ? [{ nombre: "lado horizontal", ...lado(h) }, { nombre: "lado vertical", ...lado(v) }] : []),
+      { nombre: "vértice", paredes: [h, v], clase: `vertice ${r.esquina}`, sitio: { left: `calc(${porCiento(x)} - 1.1rem)`, top: `calc(${porCiento(y)} - 1.1rem)` } },
+    ];
+  };
+  /** Rincones completos con sitio para el «+». */
+  const recortables = rect ? esquinasLibres(recortes).filter((e) => {
+    const [lh, lv] = e.split("-") as [Lado, Lado];
+    return enPantalla(tramo(lh, recortes).largo, "ancho") >= SITIO_MAS && enPantalla(tramo(lv, recortes).largo, "alto") >= SITIO_MAS;
+  }) : [];
 
   function handleEmpezar() {
     if (!rect) {
@@ -112,10 +140,12 @@ export function Marcador({ plano, estancia, medidas, referencia, editando, onEdi
     onPointerCancel: () => { arrastre.current = null; },
   });
 
-  /** Mueve lados del rectángulo, paredes del entrante o, sin ninguno, todo el conjunto. */
+  /** Mueve lados del rectángulo, paredes de una esquina que falta o, sin ninguno, todo el conjunto. */
   const desplazar = (m: Medidas, paredes: Pared[], dx: number, dy: number) => {
     const r = m.rect!;
-    if (m.recorte && paredes.some((p) => p.startsWith("entrante"))) return conRecorte(m, moverEntrante(m.recorte, paredes, dx / r.ancho, dy / r.alto));
+    const esquina = paredes[0] && esquinaDe(paredes[0]);
+    const recorte = m.recortes.find((o) => o.esquina === esquina);
+    if (recorte) return conRecorte(m, moverRecorte(recorte, paredes, dx / r.ancho, dy / r.alto));
     return conRect(m, mover(r, paredes as Lado[], dx, dy, plano), !paredes.length);
   };
   const tirador = (lados: Pared[]) => ({
@@ -159,25 +189,29 @@ export function Marcador({ plano, estancia, medidas, referencia, editando, onEdi
               </svg>
               {editando && (
                 <button
-                  type="button" className="interior" aria-label={recorte ? "Mover la estancia entera" : "Mover el rectángulo entero"}
+                  type="button" className="interior" aria-label={recortes.length ? "Mover la estancia entera" : "Mover el rectángulo entero"}
                   style={{ clipPath: `polygon(${puntos.map(([x, y]) => `${porCiento(x)} ${porCiento(y)}`).join(",")})` }} {...tirador([])}
                 />
               )}
-              {editando && TIRADORES.filter(([, lados]) => lados.join("-") !== recorte?.esquina).map(([nombre, lados]) => (
+              {editando && TIRADORES.filter(([, lados]) => !recortes.some((r) => r.esquina === lados.join("-"))).map(([nombre, lados]) => (
                 <button
                   key={nombre} type="button" className={`tirador ${lados.join(" ")}`} aria-label={`Mover ${nombre}`}
                   style={lados.length === 1 ? enMedio(lados[0]!) : undefined} {...tirador(lados)}
                 />
               ))}
-              {editando && recorte && TIRADORES_ENTRANTE.map(([nombre, paredes]) => (
+              {editando && recortes.flatMap((r) => tiradoresDe(r).map(({ nombre, paredes, clase, sitio: lugar }) => (
                 <button
-                  key={nombre} type="button" aria-label={`Mover ${nombre}`}
-                  className={`tirador ${paredes.length === 1 ? ladoDe(paredes[0]!, recorte) : `vertice ${recorte.esquina}`}`}
-                  style={paredes.length === 1
-                    ? { ...enMedio(paredes[0]!), [CSS_LADO[ladoDe(paredes[0]!, recorte)]]: `calc(${porCiento(tramo(paredes[0]!, recorte).fondo)} - 1.95rem)` }
-                    : { left: `calc(${porCiento(puntos[5]![0])} - 1.1rem)`, top: `calc(${porCiento(puntos[5]![1])} - 1.1rem)` }}
-                  {...tirador(paredes)}
+                  key={`${r.esquina} ${nombre}`} type="button" className={`tirador ${clase}`} style={lugar}
+                  aria-label={`Mover ${nombre} del recorte de la esquina ${ESQUINA[r.esquina]}`} {...tirador(paredes)}
                 />
+              )))}
+              {editando && recortables.map((e) => (
+                <button
+                  key={e} type="button" className={`recortar ${e.replace("-", " ")}`} aria-label={`Recortar esquina ${ESQUINA[e]}`} title="Recortar esta esquina"
+                  onClick={() => onCambio(recortar(estancia, medidas, e, referencia))}
+                >
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg>
+                </button>
               ))}
             </div>
           )}
@@ -190,7 +224,7 @@ export function Marcador({ plano, estancia, medidas, referencia, editando, onEdi
           />
         </div>
       </div>
-      {editando && <p className="nota">Lleva los lados a las paredes interiores. También puedes usar las flechas del teclado, y Mayúsculas para ir más deprisa.</p>}
+      {editando && <p className="nota">Lleva los lados a las paredes interiores. Con «+» recortas una esquina que falta. También puedes usar las flechas del teclado, y Mayúsculas para ir más deprisa.</p>}
       {!posicion && !rect && !editando && <p className="nota">Esta estancia no está señalada en el plano, así que lo ves completo.</p>}
     </>
   );

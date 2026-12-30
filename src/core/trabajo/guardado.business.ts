@@ -1,12 +1,26 @@
-import { ESQUINAS, type Esquina } from "@/common-app/medidas";
+import { ESQUINAS, type Esquina, type Medidas, type Recorte } from "@/common-app/medidas";
 import { VERSION, type Datos } from "./trabajo.model";
 
 const esObjeto = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const esNumeroONulo = (v: unknown) => v === null || Number.isFinite(v);
 
-/** Los trabajos guardados antes de existir la forma de L no lo llevan. */
-const esRecorte = (r: unknown) => r === undefined || r === null ||
-  (esObjeto(r) && ESQUINAS.includes(r.esquina as Esquina) && [r.ancho, r.alto].every((n) => Number(n) >= 0 && Number(n) < 1));
+const esRecorte = (r: unknown): r is Recorte =>
+  esObjeto(r) && ESQUINAS.includes(r.esquina as Esquina) && [r.ancho, r.alto].every((n) => Number(n) >= 0 && Number(n) < 1);
+const sonRecortes = (l: unknown) =>
+  l === undefined || (Array.isArray(l) && l.every(esRecorte) && new Set(l.map((r: Recorte) => r.esquina)).size === l.length);
+
+/** Medidas de trabajos anteriores: sin esquinas que falten o con una sola, en «recorte». */
+interface MedidasAntiguas extends Omit<Medidas, "recortes" | "escritas"> {
+  recortes?: Recorte[];
+  recorte?: Recorte | null;
+  escritas: (NonNullable<Medidas["escritas"]> & { entrante?: { ancho: number; largo: number } }) | null;
+}
+
+function medidasAlDia({ recorte, recortes, escritas, ...m }: MedidasAntiguas): Medidas {
+  if (recortes) return { ...m, recortes, escritas };
+  const entrantes = recorte && escritas?.entrante && { [recorte.esquina]: escritas.entrante };
+  return { ...m, recortes: recorte ? [recorte] : [], escritas: escritas && { ancho: escritas.ancho, largo: escritas.largo, ...(entrantes && { entrantes }) } };
+}
 
 /** Comprueba que lo guardado se puede usar: podría ser de otra versión o estar a medias. */
 export function validarDatos(d: unknown): d is Datos {
@@ -19,13 +33,14 @@ export function validarDatos(d: unknown): d is Datos {
     (e.posicion === null || (esObjeto(e.posicion) && Number.isFinite(e.posicion.x) && Number.isFinite(e.posicion.y))));
   return estanciasBien && esObjeto(d.encargos) && esObjeto(d.medidas) &&
     Object.values(d.encargos).every((e) => esObjeto(e) && Array.isArray(e.usos) && typeof e.notas === "string") &&
-    Object.values(d.medidas).every((m) => esObjeto(m) && Array.isArray(m.huecos) && esRecorte(m.recorte));
+    Object.values(d.medidas).every((m) => esObjeto(m) && Array.isArray(m.huecos) && (m.recorte === undefined || m.recorte === null || esRecorte(m.recorte)) && sonRecortes(m.recortes));
 }
 
-/** Entre lo guardado y la copia hecha al cerrar, la más reciente que corresponda a la imagen. */
+/** Entre lo guardado y la copia hecha al cerrar, la más reciente que corresponda a la imagen, con el formato actual. */
 export function elegirDatos(lectura: number, guardados: unknown, copia: unknown): Datos | null {
-  return [guardados, copia]
+  const datos = [guardados, copia]
     .filter(validarDatos)
     .filter((d) => d.lectura === lectura)
-    .sort((a, b) => b.cuando - a.cuando)[0] ?? null;
+    .sort((a, b) => b.cuando - a.cuando)[0];
+  return datos ? { ...datos, medidas: Object.fromEntries(Object.entries(datos.medidas).map(([id, m]) => [id, medidasAlDia(m)])) } : null;
 }

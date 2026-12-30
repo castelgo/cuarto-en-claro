@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Estancia } from "@/common-app/estancias";
 import {
-  aDistancia, anadirHueco, avisoDeMedidas, conCotas, conForma, conRecorte, conRect, contorno, distancia, enPared, escalaDeReferencia, escribirEntrante,
-  escribirTamano, estimarEscala, formaDe, formatoTamano, largoDePared, medir, mover, moverEntrante, problemaDeHueco, superficieDe, rectInicial, SIN_MEDIDAS, centroDe, zonaDe, type Escala, type Hueco, type Medidas, type Recorte, type Rect,
+  aDistancia, anadirHueco, avisoDeMedidas, conCotas, cambiarEsquina, conCotasNuevas, conRecorte, conRecortes, conRect, contorno, corregidas, distancia, enPared, escalaDeReferencia, escribirRecorte, esquinaProbable, esquinasLibres,
+  escribirTamano, estimarEscala, formaDe, formatoTamano, largoDePared, medir, mover, moverRecorte, recortar, sinRecorte, problemaDeHueco, superficieDe, rectInicial, SIN_MEDIDAS, centroDe, zonaDe, type Escala, type Hueco, type Medidas, type Recorte, type Rect,
 } from "./index";
 
 const estancia = (id: number, superficie: number): Estancia => ({ id, nombre: `E${id}`, rotulo: "", superficie, exterior: false, posicion: null });
@@ -139,7 +139,7 @@ describe("puertas y ventanas", () => {
 describe("estancias en L", () => {
   const recorte: Recorte = { esquina: "arriba-izquierda", ancho: 0.25, alto: 0.5 };
   const salon = estancia(9, 14); // 4 × 4 m menos 1 × 2 m
-  const enL = con(400, 400, { recorte });
+  const enL = con(400, 400, { recortes: [recorte] });
   const ref: Escala = { valor: 0.01, deCotas: true };
   const hueco = (pared: Hueco["pared"], centro: number): Hueco => ({ id: 1, tipo: "puerta", pared, centro, ancho: 0.8 });
 
@@ -155,62 +155,114 @@ describe("estancias en L", () => {
   it("da su zona en el plano, sin la esquina que falta", () => {
     const rect = { x: 100, y: 50, ancho: 400, alto: 200 };
     expect(zonaDe({ ...SIN_MEDIDAS, rect })).toEqual([[100, 50], [500, 50], [500, 250], [100, 250]]);
-    expect(zonaDe({ ...SIN_MEDIDAS, rect, recorte })).toEqual([[200, 50], [500, 50], [500, 250], [100, 250], [100, 150], [200, 150]]);
+    expect(zonaDe({ ...SIN_MEDIDAS, rect, recortes: [recorte] })).toEqual([[100, 150], [200, 150], [200, 50], [500, 50], [500, 250], [100, 250]]);
     expect(zonaDe(SIN_MEDIDAS)).toBeNull();
   });
 
   it("tiene el centro en su parte más grande", () => {
     const rect = { x: 100, y: 50, ancho: 400, alto: 200 };
     expect(centroDe({ ...SIN_MEDIDAS, rect })).toEqual({ x: 300, y: 150 });
-    expect(centroDe({ ...SIN_MEDIDAS, rect, recorte })).toEqual({ x: 350, y: 150 }); // entrante de 1/4 × 1/2 arriba a la izquierda
-    expect(centroDe({ ...SIN_MEDIDAS, rect, recorte: { esquina: "abajo-derecha", ancho: 0.5, alto: 0.25 } })).toEqual({ x: 300, y: 125 });
+    expect(centroDe({ ...SIN_MEDIDAS, rect, recortes: [recorte] })).toEqual({ x: 350, y: 150 }); // entrante de 1/4 × 1/2 arriba a la izquierda
+    expect(centroDe({ ...SIN_MEDIDAS, rect, recortes: [{ esquina: "abajo-derecha", ancho: 0.5, alto: 0.25 }] })).toEqual({ x: 300, y: 125 });
     expect(centroDe(SIN_MEDIDAS)).toBeNull();
   });
 
   it("tiene seis paredes en cualquiera de sus esquinas", () => {
-    expect(contorno(recorte)).toEqual([[0.25, 0], [1, 0], [1, 1], [0, 1], [0, 0.5], [0.25, 0.5]]);
-    expect(contorno({ ...recorte, esquina: "abajo-derecha" }).at(-1)).toEqual([0.75, 0.5]);
-    const t = { ancho: 4, largo: 4, recorte };
-    expect((["arriba", "derecha", "abajo", "izquierda", "entrante-h", "entrante-v"] as const).map((p) => largoDePared(p, t))).toEqual([3, 4, 4, 2, 1, 2]);
+    expect(contorno([recorte])).toEqual([[0, 0.5], [0.25, 0.5], [0.25, 0], [1, 0], [1, 1], [0, 1]]);
+    expect(contorno([{ ...recorte, esquina: "abajo-derecha" }])).toEqual([[0, 0], [1, 0], [1, 0.5], [0.75, 0.5], [0.75, 1], [0, 1]]);
+    const t = { ancho: 4, largo: 4, recortes: [recorte] };
+    expect((["arriba", "derecha", "abajo", "izquierda", "arriba-izquierda-h", "arriba-izquierda-v"] as const).map((p) => largoDePared(p, t))).toEqual([3, 4, 4, 2, 1, 2]);
     const r = { x: 0, y: 0, ancho: 400, alto: 400 };
-    expect(enPared(r, 50, 190, recorte)).toEqual({ pared: "entrante-h", centro: 0.5 });
-    expect(enPared(r, 90, 50, recorte)).toEqual({ pared: "entrante-v", centro: 0.25 });
-    expect(problemaDeHueco({ ...hueco("entrante-h", 0.5), ancho: 1.2 }, [], t)).toMatch(/más ancha/);
+    expect(enPared(r, 50, 190, [recorte])).toEqual({ pared: "arriba-izquierda-h", centro: 0.5 });
+    expect(enPared(r, 90, 50, [recorte])).toEqual({ pared: "arriba-izquierda-v", centro: 0.25 });
+    expect(problemaDeHueco({ ...hueco("arriba-izquierda-h", 0.5), ancho: 1.2 }, [], t)).toMatch(/más ancha/);
   });
 
   it("lleva las puertas a la pared que ocupa su sitio al cambiar de forma", () => {
-    const con1 = (h: Hueco, r: Recorte | null, nuevo: Recorte | null) => { const { pared, centro } = conRecorte({ ...enL, recorte: r, huecos: [h] }, nuevo).huecos[0]!; return [pared, centro]; };
-    expect(con1(hueco("arriba", 0.125), null, recorte)).toEqual(["entrante-h", 0.5]);
+    const con1 = (h: Hueco, r: Recorte | null, nuevo: Recorte | null) => { const { pared, centro } = conRecortes({ ...enL, recortes: r ? [r] : [], huecos: [h] }, nuevo ? [nuevo] : []).huecos[0]!; return [pared, centro]; };
+    expect(con1(hueco("arriba", 0.125), null, recorte)).toEqual(["arriba-izquierda-h", 0.5]);
     expect(con1(hueco("arriba", 0.625), null, recorte)).toEqual(["arriba", 0.5]);
-    expect(con1(hueco("entrante-v", 0.5), recorte, null)).toEqual(["izquierda", 0.25]);
-    expect(con1(hueco("entrante-h", 0.5), recorte, { ...recorte, alto: 0.6 })).toEqual(["entrante-h", 0.5]);
+    expect(con1(hueco("arriba-izquierda-v", 0.5), recorte, null)).toEqual(["izquierda", 0.25]);
+    expect(con1(hueco("arriba-izquierda-h", 0.5), recorte, { ...recorte, alto: 0.6 })).toEqual(["arriba-izquierda-h", 0.5]);
   });
 
-  it("ajusta el entrante sin mover el resto, y el resto sin mover el entrante", () => {
-    expect(moverEntrante(recorte, ["entrante-v"], 0.1, 0.1)).toEqual({ ...recorte, ancho: 0.35 });
-    expect(moverEntrante({ ...recorte, esquina: "abajo-derecha" }, ["entrante-h", "entrante-v"], 0.1, 0.1)).toEqual({ esquina: "abajo-derecha", ancho: 0.15, alto: 0.4 });
+  it("ajusta la esquina sin mover el resto, y el resto sin mover la esquina", () => {
+    expect(moverRecorte(recorte, ["arriba-izquierda-v"], 0.1, 0.1)).toEqual({ ...recorte, ancho: 0.35 });
+    expect(moverRecorte({ ...recorte, esquina: "abajo-derecha" }, ["abajo-derecha-h", "abajo-derecha-v"], 0.1, 0.1)).toEqual({ esquina: "abajo-derecha", ancho: 0.15, alto: 0.4 });
     const m = conRect(enL, { x: -100, y: 0, ancho: 500, alto: 400 }, false);
-    expect(m.recorte).toEqual({ ...recorte, ancho: 0.4 });
-    expect(conRect(enL, { x: 50, y: 0, ancho: 400, alto: 400 }, true).recorte).toEqual(recorte);
+    expect(m.recortes).toEqual([{ ...recorte, ancho: 0.4 }]);
+    expect(conRect(enL, { x: 50, y: 0, ancho: 400, alto: 400 }, true).recortes).toEqual([recorte]);
   });
 
   it("conserva los metros escritos", () => {
     let m = escribirTamano(enL, medir(salon, enL, ref), "ancho", null);
     for (const n of [1, 8]) m = escribirTamano(m, medir(salon, m, ref), "ancho", n);
-    expect(m.recorte!.ancho * 8).toBeCloseTo(1);
+    expect(m.recortes[0]!.ancho * 8).toBeCloseTo(1);
     for (const r of [ref, null]) {
-      const e = escribirEntrante(salon, enL, r, "ancho", 1.5);
-      expect(e.recorte!.ancho * medir(salon, e, r)!.ancho).toBeCloseTo(1.5);
+      const e = escribirRecorte(salon, enL, r, "arriba-izquierda", "ancho", 1.5);
+      expect(e.recortes[0]!.ancho * medir(salon, e, r)!.ancho).toBeCloseTo(1.5);
     }
   });
 
-  it("empieza en la esquina de otra estancia y con los m² que sobran", () => {
+  it("recorta el rincón más lejano del rótulo con los m² que sobran", () => {
     const base = con(400, 400);
-    const l = conForma(salon, base, "l", [{ ...d2, posicion: { x: 350, y: 60 } }], ref);
-    expect([formaDe(l), l.recorte!.esquina]).toEqual(["l", "arriba-derecha"]);
+    expect(esquinaProbable({ ...salon, posicion: { x: 300, y: 350 } }, base)).toBe("arriba-izquierda");
+    expect(esquinaProbable({ ...salon, posicion: { x: 300, y: 350 } }, enL)).toBe("arriba-derecha");
+    const l = recortar(salon, base, "arriba-derecha", ref);
+    expect([formaDe(l), l.recortes[0]!.esquina]).toEqual(["recortada", "arriba-derecha"]);
     expect(superficieDe(medir(salon, l, ref)!)).toBeCloseTo(14);
-    expect(conForma(salon, base, "l", [{ ...d2, posicion: { x: 100, y: 420 } }, { ...d3, posicion: { x: 390, y: 900 } }], ref).recorte!.esquina).toBe("abajo-izquierda");
-    expect(conForma({ ...salon, posicion: { x: 100, y: 100 } }, base, "l", [], null).recorte!.esquina).toBe("abajo-derecha");
-    expect([formaDe(conForma(salon, l, "otra", [], ref)), formaDe(conForma(salon, l, "rectangulo", [], ref))]).toEqual(["otra", "rectangulo"]);
+    expect(recortar(salon, base, "arriba-derecha", null).recortes[0]!.ancho).toBe(0.2);
+  });
+});
+
+describe("varias esquinas", () => {
+  const paso: Recorte = { esquina: "abajo-izquierda", ancho: 0.5, alto: 0.2 };
+  const pilar: Recorte = { esquina: "arriba-izquierda", ancho: 0.2, alto: 0.05 };
+  const dos = con(400, 400, { recortes: [paso, pilar] });
+  const parte = (m: Medidas, esquina: Recorte["esquina"]) => m.recortes.find((r) => r.esquina === esquina);
+
+  it("descuenta todas de la superficie y del contorno", () => {
+    expect(superficieDe({ ancho: 4, largo: 4, recortes: dos.recortes })).toBeCloseTo(16 * 0.89);
+    expect(contorno(dos.recortes)).toEqual([[0, 0.05], [0.2, 0.05], [0.2, 0], [1, 0], [1, 1], [0.5, 1], [0.5, 0.8], [0, 0.8]]);
+    expect(largoDePared("izquierda", { ancho: 4, largo: 4, recortes: dos.recortes })).toBeCloseTo(3);
+    expect(contorno((["arriba-izquierda", "arriba-derecha", "abajo-izquierda", "abajo-derecha"] as const).map((esquina) => ({ ...pilar, esquina })))).toHaveLength(12);
+  });
+
+  it("nombra la forma solo por las esquinas grandes", () => {
+    const nombre = (recortes: Recorte[]) => formatoTamano({ ancho: 2, largo: 4, recortes });
+    expect(nombre([pilar])).toBe("2,00 × 4,00 m");
+    expect(nombre([paso, pilar])).toBe("2,00 × 4,00 m, en L");
+    expect(nombre([paso, { ...paso, esquina: "arriba-derecha" }])).toBe("2,00 × 4,00 m, con 2 esquinas menos");
+    expect(centroDe({ ...dos, recortes: [pilar] })).toEqual({ x: 200, y: 200 });
+  });
+
+  it("no deja que una pise a otra", () => {
+    const m = conRecorte(dos, { ...pilar, alto: 0.95 });
+    expect(parte(m, "arriba-izquierda")!.alto + 0.2).toBeLessThan(1);
+    expect(parte(m, "abajo-izquierda")).toEqual(paso);
+    const opuesta = parte(conRecorte(dos, { esquina: "arriba-derecha", ancho: 0.7, alto: 0.9 }), "arriba-derecha")!;
+    expect(opuesta.ancho + 0.5 < 1 || opuesta.alto + 0.2 < 1).toBe(true);
+    // Coincidir en un solo eje sí es posible.
+    expect(parte(conRecorte(dos, { esquina: "arriba-derecha", ancho: 0.7, alto: 0.3 }), "arriba-derecha")).toEqual({ esquina: "arriba-derecha", ancho: 0.7, alto: 0.3 });
+  });
+
+  it("añade, cambia de rincón y quita sin tocar las demás", () => {
+    expect(esquinasLibres(dos.recortes)).toEqual(["arriba-derecha", "abajo-derecha"]);
+    expect(cambiarEsquina(dos, "arriba-izquierda", "arriba-derecha").recortes).toEqual([paso, { ...pilar, esquina: "arriba-derecha" }]);
+    expect(cambiarEsquina(dos, "arriba-izquierda", "abajo-izquierda")).toBe(dos);
+    expect(sinRecorte(dos, "arriba-izquierda").recortes).toEqual([paso]);
+    let m = con(400, 400);
+    for (let i = 0; i < 4; i++) m = recortar(estancia(9, 14), m, esquinaProbable(estancia(9, 14), m)!, null);
+    expect([m.recortes.length, esquinaProbable(estancia(9, 14), m)]).toEqual([4, undefined]);
+  });
+
+  it("distingue lo corregido de lo propuesto por el plano", () => {
+    const cotas = { rect: dos.rect!, tamano: { ancho: 4, largo: 4 }, recorte: paso };
+    const antes = conCotas(cotas, 14.4);
+    const nuevas = { ...cotas, macizos: [pilar] };
+    expect(corregidas(antes)).toBe(false);
+    expect(conCotasNuevas(antes, nuevas).recortes).toEqual([paso, pilar]);
+    const propia = sinRecorte(antes, "abajo-izquierda");
+    expect([corregidas(propia), conCotasNuevas(propia, nuevas).recortes]).toEqual([true, []]);
   });
 });
