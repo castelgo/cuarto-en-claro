@@ -38,7 +38,7 @@ export function PanelMedidas({ estancia, medidas, tamano, referencia, onCambio }
   referencia: Escala | null;
   onCambio: (m: Medidas) => void;
 }) {
-  const { rect, recortes, escritas, huecos, cotas, usaCotas } = medidas;
+  const { rect, recortes, escritas, cotas, usaCotas } = medidas;
   const aviso = avisoDeMedidas(estancia, medidas, referencia);
   const maximo = formaDe(medidas) === "rectangulo" ? "" : " máximo";
   const valor = (lado: "ancho" | "largo") => (escritas ? escritas[lado] : (tamano?.[lado].toFixed(2) ?? null));
@@ -48,7 +48,7 @@ export function PanelMedidas({ estancia, medidas, tamano, referencia, onCambio }
   const cambiadas = corregidas(medidas);
 
   const volver = cotas && (
-    <button type="button" className="enlace" onClick={() => onCambio({ ...conCotas(cotas, estancia.superficie), huecos })}>{cotas.deMuros ? "Volver a las del plano" : "Volver a las cotas"}</button>
+    <button type="button" className="enlace" onClick={() => onCambio(conCotas(cotas, estancia.superficie))}>{cotas.deMuros ? "Volver a las del plano" : "Volver a las cotas"}</button>
   );
 
   return (

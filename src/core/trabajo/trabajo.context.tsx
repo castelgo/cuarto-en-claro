@@ -2,7 +2,7 @@ import { createContext, use, useEffect, useState, type ReactNode } from "react";
 import { datoQueFalta, type Encargo } from "@/common-app/encargos";
 import type { Estancia } from "@/common-app/estancias";
 import type { Medidas } from "@/common-app/medidas";
-import { ANALISIS, completarMuros, leerPlano, type Plano } from "@/common-app/planos";
+import { ANALISIS, completarMuros, leerPlano, type Hueco, type Plano } from "@/common-app/planos";
 import { useConfirmar } from "@/core/confirmacion";
 import { ESTANCIAS, useRouter } from "@/core/router";
 import { useGuardado } from "./guardado.hook";
@@ -48,9 +48,9 @@ function useCrearTrabajo() {
   useEffect(() => {
     if (!plano || plano.analisis === ANALISIS) return;
     let vigente = true;
-    void completarMuros(plano).catch((e: unknown) => { console.error(e); return { ...plano, muros: plano.muros ?? [] }; }).then(({ muros, acotadas }) => {
+    void completarMuros(plano).catch((e: unknown) => { console.error(e); return { ...plano, muros: plano.muros ?? [] }; }).then(({ muros, acotadas, huecos }) => {
       if (!vigente) return;
-      setPlano((p) => p && { ...p, muros, acotadas, analisis: ANALISIS });
+      setPlano((p) => p && { ...p, muros, acotadas, huecos, analisis: ANALISIS });
       setMedidas((m) => actualizarMedidas(m, plano.estancias, acotadas));
     });
     return () => { vigente = false; };
@@ -105,6 +105,11 @@ function useCrearTrabajo() {
     setMedidas((v) => ({ ...v, [id]: nuevas }));
   }
 
+  function cambiarHueco(id: number, cambios: Partial<Pick<Hueco, "tipo" | "apertura" | "quitado">>) {
+    setTocado(true);
+    setPlano((p) => p && { ...p, huecos: p.huecos?.map((h) => (h.id === id ? { ...h, ...cambios, corregido: true } : h)) });
+  }
+
   // La estancia de la ficha abierta, si es de este plano y tiene lo necesario para diseñarla.
   const elegida = paso.fase === "ficha" && paso.lectura === lectura ? plano?.estancias.find((e) => e.id === paso.id) : undefined;
   const abierta = elegida && !datoQueFalta(elegida) ? elegida : null;
@@ -112,7 +117,7 @@ function useCrearTrabajo() {
   return {
     plano, lectura, encargos, medidas, abierta,
     leyendo, recuperando, error, avisoGuardado,
-    elegir, borrar, editarEstancia, cambiarEncargo, cambiarMedidas,
+    elegir, borrar, editarEstancia, cambiarEncargo, cambiarMedidas, cambiarHueco,
   };
 }
 

@@ -1,3 +1,5 @@
+/* Un popup recién abierto, aún sin colocar, no debe ensanchar la página. */
+.casa { overflow-x: clip; }
 .casa > header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 clamp(1.5rem, 4vw, 4rem); margin: 0 var(--margen); padding: 0.7rem 0; border-bottom: 1px solid var(--tinta); }
 .casa h1 { display: flex; align-items: center; gap: 0.5rem; font-size: var(--texto-l); font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; }
 .casa h1 .logo { flex: none; width: 2rem; margin-left: -0.3rem; }

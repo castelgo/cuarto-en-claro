@@ -43,7 +43,7 @@ describe("elegirDatos", () => {
     const { recortes: _, ...antiguas } = SIN_MEDIDAS;
     const recorte = { esquina: "abajo-derecha", ancho: 0.2, alto: 0.6 };
     const escritas = { ancho: 3, largo: 4, entrante: { ancho: 0.6, largo: 2.4 } };
-    const leidas = elegirDatos(7, { ...datos(), medidas: { 1: { ...antiguas, recorte, escritas }, 2: antiguas } }, null)!.medidas;
+    const leidas = elegirDatos(7, { ...datos(), medidas: { 1: { ...antiguas, recorte, escritas, huecos: [{ id: 1, tipo: "puerta" }] }, 2: antiguas } }, null)!.medidas;
     expect(leidas[1]).toEqual({ ...antiguas, recortes: [recorte], escritas: { ancho: 3, largo: 4, entrantes: { "abajo-derecha": { ancho: 0.6, largo: 2.4 } } } });
     expect(leidas[2]).toEqual(SIN_MEDIDAS);
   });

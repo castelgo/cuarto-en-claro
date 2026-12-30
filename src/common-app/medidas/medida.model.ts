@@ -15,7 +15,6 @@ export interface Recorte { esquina: Esquina; ancho: number; alto: number }
 export type Forma = "rectangulo" | "recortada" | "otra";
 
 /** «centro» va de 0 a 1 a lo largo de la pared, desde la izquierda o desde arriba. «ancho», en metros. */
-export interface Hueco { id: number; tipo: "puerta" | "ventana"; pared: Pared; centro: number; ancho: number }
 
 /** En metros. «ancho» es el lado horizontal en el plano y «largo», el vertical. */
 export interface Tamano { ancho: number; largo: number; recortes?: Recorte[] }
@@ -34,7 +33,6 @@ export interface Medidas {
   recortes: Recorte[];
   /** Lo que ha escrito el usuario, en metros. Tiene prioridad sobre lo calculado. */
   escritas: { ancho: number | null; largo: number | null; entrantes?: Partial<Record<Esquina, { ancho: number; largo: number }>> } | null;
-  huecos: Hueco[];
   /** Lo que dicen las cotas del plano, si las tiene, y si es lo que se está usando. */
   cotas: Acotada | null;
   usaCotas: boolean;
@@ -43,7 +41,7 @@ export interface Medidas {
 /** Metros por unidad del plano. La de las cotas es fiable; la otra se deduce de las estancias marcadas. */
 export interface Escala { valor: number; deCotas: boolean }
 
-export const SIN_MEDIDAS: Medidas = { rect: null, irregular: false, recortes: [], escritas: null, huecos: [], cotas: null, usaCotas: false };
+export const SIN_MEDIDAS: Medidas = { rect: null, irregular: false, recortes: [], escritas: null, cotas: null, usaCotas: false };
 export const ESQUINAS: Esquina[] = ["arriba-izquierda", "arriba-derecha", "abajo-izquierda", "abajo-derecha"];
 
 /** Diferencia de superficie que se admite, en partes de la unidad. */

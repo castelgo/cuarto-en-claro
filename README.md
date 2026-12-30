@@ -40,6 +40,12 @@ En la ficha, pulsa «Marcar en el plano» y ajusta el rectángulo a las paredes 
 - Los pilares y bloques macizos de los rincones también se descuentan solos. Puede faltar una esquina en cada rincón: muévelas en el plano, o corrígelas, añádelas con «+» y quítalas en «Medidas».
 - Los muros y pilares con relleno oscuro o gris se reconocen en el dibujo y no se cubren. También sirven para completar una estancia cuando sus cotas no la cubren entera, o para deducirla si no tiene cotas y el resto del plano sí.
 
+## Puertas y ventanas
+
+La app las busca en los huecos de los muros y las muestra en la ficha de cada estancia. Es ventana si varias líneas cruzan el hueco de lado a lado, y puerta si queda libre. De las puertas lee también hacia dónde abren, por su arco, o si son correderas.
+
+Pulsa una para cambiar su tipo o cómo abre, o para quitarla. Una puerta entre dos estancias es la misma en las dos. Hace falta que los muros estén dibujados con relleno; todavía no se pueden añadir a mano.
+
 ## Tu trabajo
 
 El plano y lo que haces con él se guardan solos en tu navegador, y al recargar vuelves al mismo punto. Se guarda un único plano: al leer otro se sustituye, con aviso previo si habías hecho cambios. Desde «Inicio» puedes continuar, elegir otro o borrarlo.

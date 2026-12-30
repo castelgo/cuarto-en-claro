@@ -4,8 +4,10 @@ import {
   avisoDeMedidas, centroDe, conRecorte, conRect, contorno, esquinaDe, esquinasLibres, estimarEscala, horizontal, ladoDe, mover, moverRecorte, recortar, rectInicial, tramo, verticeDe,
   type Escala, type Esquina, type Lado, type Medidas, type Pared, type Recorte, type Rect,
 } from "@/common-app/medidas";
-import { centradaEn, sobreRotulo, type Plano } from "@/common-app/planos";
+import { centradaEn, huecosDe, sobreRotulo, type Plano } from "@/common-app/planos";
 import { BotonIcono } from "./boton-icono.component";
+import type { CambiosHueco } from "./formulario-hueco.component";
+import { HuecosPlano } from "./huecos-plano.component";
 import "@/common-app/components/plano.styles.css";
 import "./marcador.styles.css";
 
@@ -50,7 +52,7 @@ function acercar(plano: Plano, { posicion, superficie }: Estancia, rect: Rect | 
 
 interface Inicio { x: number; y: number; medidas: Medidas }
 
-export function Marcador({ plano, estancia, medidas, referencia, editando, onEditar, onCambio }: {
+export function Marcador({ plano, estancia, medidas, referencia, editando, onEditar, onCambio, onHueco }: {
   plano: Plano;
   estancia: Estancia;
   medidas: Medidas;
@@ -58,6 +60,7 @@ export function Marcador({ plano, estancia, medidas, referencia, editando, onEdi
   editando: boolean;
   onEditar: (v: boolean) => void;
   onCambio: (m: Medidas) => void;
+  onHueco: (id: number, cambios: CambiosHueco) => void;
 }) {
   const { rect, recortes } = medidas;
   const puntos = contorno(recortes);
@@ -75,6 +78,9 @@ export function Marcador({ plano, estancia, medidas, referencia, editando, onEdi
   const [cerca, setCerca] = useState(() => acercar(plano, estancia, rect, escala, parcial));
   const acercada = acercar(plano, estancia, rect, escala, parcial);
   const vista = cerca ?? entero;
+  const huecos = huecosDe(medidas, plano.huecos);
+  const quitados = huecos.filter((h) => h.quitado);
+  const zona = useRef<HTMLDivElement>(null);
   const marco = useRef<HTMLDivElement>(null);
   const arrastre = useRef<Inicio | null>(null);
   const [anchoMarco, setAnchoMarco] = useState(0);
@@ -165,12 +171,13 @@ export function Marcador({ plano, estancia, medidas, referencia, editando, onEdi
 
   return (
     <>
-      <div className="con-herramientas" style={{ "--proporcion": PROPORCION } as CSSProperties}>
+      <div className="con-herramientas" ref={zona} style={{ "--proporcion": PROPORCION } as CSSProperties}>
         <div className="plano ampliado" ref={marco} style={{ aspectRatio: PROPORCION }}>
           <img
             src={plano.imagen} draggable={false} alt={cerca ? `Zona del plano alrededor de ${estancia.nombre}` : "Plano completo"}
             style={{ width: `${(plano.ancho / vista.ancho) * 100}%`, left: izquierda(0), top: arriba(0) }}
           />
+          <HuecosPlano huecos={huecos.filter((h) => !h.quitado)} vista={vista} escala={escala} bloqueado={editando} dentroDe={zona} onCambio={onHueco} />
           {sitio && !editando && (
             <span className="etiqueta elegida" aria-hidden="true" style={sitio}>{estancia.nombre}</span>
           )}
@@ -225,6 +232,12 @@ export function Marcador({ plano, estancia, medidas, referencia, editando, onEdi
         </div>
       </div>
       {editando && <p className="nota">Lleva los lados a las paredes interiores. Con «+» recortas una esquina que falta. También puedes usar las flechas del teclado, y Mayúsculas para ir más deprisa.</p>}
+      {quitados.length > 0 && !editando && (
+        <p className="nota">
+          {quitados.length > 1 ? `Has quitado ${quitados.length} puertas o ventanas.` : `Has quitado una ${quitados[0]!.tipo}.`}{" "}
+          <button type="button" className="enlace" onClick={() => quitados.forEach((h) => onHueco(h.id, { quitado: false }))}>{quitados.length > 1 ? "Recuperarlas" : "Recuperarla"}</button>
+        </p>
+      )}
       {!posicion && !rect && !editando && <p className="nota">Esta estancia no está señalada en el plano, así que lo ves completo.</p>}
     </>
   );

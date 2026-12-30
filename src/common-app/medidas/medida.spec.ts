@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Estancia } from "@/common-app/estancias";
 import {
-  aDistancia, anadirHueco, avisoDeMedidas, conCotas, cambiarEsquina, conCotasNuevas, conRecorte, conRecortes, conRect, contorno, corregidas, distancia, enPared, escalaDeReferencia, escribirRecorte, esquinaProbable, esquinasLibres,
-  escribirTamano, estimarEscala, formaDe, formatoTamano, largoDePared, medir, mover, moverRecorte, recortar, sinRecorte, problemaDeHueco, superficieDe, rectInicial, SIN_MEDIDAS, centroDe, zonaDe, type Escala, type Hueco, type Medidas, type Recorte, type Rect,
+  avisoDeMedidas, conCotas, cambiarEsquina, conCotasNuevas, conRecorte, conRect, contorno, corregidas, escalaDeReferencia, escribirRecorte, esquinaProbable, esquinasLibres,
+  escribirTamano, estimarEscala, formaDe, formatoTamano, medir, mover, moverRecorte, recortar, sinRecorte, superficieDe, rectInicial, SIN_MEDIDAS, centroDe, zonaDe, type Escala, type Medidas, type Recorte, type Rect,
 } from "./index";
 
 const estancia = (id: number, superficie: number): Estancia => ({ id, nombre: `E${id}`, rotulo: "", superficie, exterior: false, posicion: null });
@@ -109,39 +109,11 @@ describe("rectángulo", () => {
   });
 });
 
-describe("puertas y ventanas", () => {
-  const t = { ancho: 2, largo: 4 };
-  const puerta: Hueco = { id: 1, tipo: "puerta", pared: "abajo", centro: 0.5, ancho: 0.8 };
-
-  it("traduce posición y distancia a la esquina sin salirse de la pared", () => {
-    expect(distancia(puerta, t)).toBeCloseTo(0.6);
-    expect(distancia({ ...puerta, centro: 1 }, t)).toBeCloseTo(1.2);
-    expect(distancia(aDistancia(puerta, 0.3, t), t)).toBeCloseTo(0.3);
-    expect(distancia(aDistancia({ ...puerta, pared: "derecha" }, 9, t), t)).toBeCloseTo(3.2);
-  });
-
-  it("sigue el borde y pasa a otra pared", () => {
-    const r = { x: 0, y: 0, ancho: 100, alto: 200 };
-    expect(enPared(r, 30, 5)).toEqual({ pared: "arriba", centro: 0.3 });
-    expect(enPared(r, 120, 50)).toEqual({ pared: "derecha", centro: 0.25 });
-  });
-
-  it("busca un sitio libre y detecta lo que no cabe o se solapa", () => {
-    const dos = anadirHueco(anadirHueco([], "puerta", t), "puerta", t);
-    expect(dos.map((h) => h.pared)).toEqual(["abajo", "izquierda"]);
-    expect(dos.map((h) => problemaDeHueco(h, dos, t))).toEqual([null, null]);
-    expect(problemaDeHueco({ ...puerta, ancho: 2.5 }, [puerta], t)).toMatch(/más ancha/);
-    const otra = { ...puerta, id: 2, centro: 0.6 };
-    expect(problemaDeHueco(otra, [puerta, otra], t)).toBe("Se solapa con «Puerta 1».");
-  });
-});
-
 describe("estancias en L", () => {
   const recorte: Recorte = { esquina: "arriba-izquierda", ancho: 0.25, alto: 0.5 };
   const salon = estancia(9, 14); // 4 × 4 m menos 1 × 2 m
   const enL = con(400, 400, { recortes: [recorte] });
   const ref: Escala = { valor: 0.01, deCotas: true };
-  const hueco = (pared: Hueco["pared"], centro: number): Hueco => ({ id: 1, tipo: "puerta", pared, centro, ancho: 0.8 });
 
   it("calcula con la superficie de la L, con o sin cotas", () => {
     expect(texto(salon, enL)).toBe("4,00 × 4,00 m, en L");
@@ -167,23 +139,9 @@ describe("estancias en L", () => {
     expect(centroDe(SIN_MEDIDAS)).toBeNull();
   });
 
-  it("tiene seis paredes en cualquiera de sus esquinas", () => {
+  it("tiene seis vértices en cualquiera de sus esquinas", () => {
     expect(contorno([recorte])).toEqual([[0, 0.5], [0.25, 0.5], [0.25, 0], [1, 0], [1, 1], [0, 1]]);
     expect(contorno([{ ...recorte, esquina: "abajo-derecha" }])).toEqual([[0, 0], [1, 0], [1, 0.5], [0.75, 0.5], [0.75, 1], [0, 1]]);
-    const t = { ancho: 4, largo: 4, recortes: [recorte] };
-    expect((["arriba", "derecha", "abajo", "izquierda", "arriba-izquierda-h", "arriba-izquierda-v"] as const).map((p) => largoDePared(p, t))).toEqual([3, 4, 4, 2, 1, 2]);
-    const r = { x: 0, y: 0, ancho: 400, alto: 400 };
-    expect(enPared(r, 50, 190, [recorte])).toEqual({ pared: "arriba-izquierda-h", centro: 0.5 });
-    expect(enPared(r, 90, 50, [recorte])).toEqual({ pared: "arriba-izquierda-v", centro: 0.25 });
-    expect(problemaDeHueco({ ...hueco("arriba-izquierda-h", 0.5), ancho: 1.2 }, [], t)).toMatch(/más ancha/);
-  });
-
-  it("lleva las puertas a la pared que ocupa su sitio al cambiar de forma", () => {
-    const con1 = (h: Hueco, r: Recorte | null, nuevo: Recorte | null) => { const { pared, centro } = conRecortes({ ...enL, recortes: r ? [r] : [], huecos: [h] }, nuevo ? [nuevo] : []).huecos[0]!; return [pared, centro]; };
-    expect(con1(hueco("arriba", 0.125), null, recorte)).toEqual(["arriba-izquierda-h", 0.5]);
-    expect(con1(hueco("arriba", 0.625), null, recorte)).toEqual(["arriba", 0.5]);
-    expect(con1(hueco("arriba-izquierda-v", 0.5), recorte, null)).toEqual(["izquierda", 0.25]);
-    expect(con1(hueco("arriba-izquierda-h", 0.5), recorte, { ...recorte, alto: 0.6 })).toEqual(["arriba-izquierda-h", 0.5]);
   });
 
   it("ajusta la esquina sin mover el resto, y el resto sin mover la esquina", () => {
@@ -224,7 +182,6 @@ describe("varias esquinas", () => {
   it("descuenta todas de la superficie y del contorno", () => {
     expect(superficieDe({ ancho: 4, largo: 4, recortes: dos.recortes })).toBeCloseTo(16 * 0.89);
     expect(contorno(dos.recortes)).toEqual([[0, 0.05], [0.2, 0.05], [0.2, 0], [1, 0], [1, 1], [0.5, 1], [0.5, 0.8], [0, 0.8]]);
-    expect(largoDePared("izquierda", { ancho: 4, largo: 4, recortes: dos.recortes })).toBeCloseTo(3);
     expect(contorno((["arriba-izquierda", "arriba-derecha", "abajo-izquierda", "abajo-derecha"] as const).map((esquina) => ({ ...pilar, esquina })))).toHaveLength(12);
   });
 

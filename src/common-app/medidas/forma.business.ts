@@ -1,9 +1,8 @@
 import { entre, redondear } from "./numero.business";
 import type { Estancia } from "@/common-app/estancias";
 import { esquinasGrandes, medir, recortesDe } from "./medida.business";
-import { ESQUINAS, type Acotada, type Escala, type Esquina, type Hueco, type Lado, type Medidas, type Pared, type Recorte, type Rect, type Tamano } from "./medida.model";
+import { ESQUINAS, type Acotada, type Escala, type Esquina, type Lado, type Medidas, type Pared, type Recorte, type Rect, type Tamano } from "./medida.model";
 
-const LADOS: Lado[] = ["arriba", "derecha", "abajo", "izquierda"];
 const MIN_RECORTE = 0.02;
 const MAX_RECORTE = 0.98;
 
@@ -31,7 +30,6 @@ const ladosDe = (e: Esquina) => e.split("-") as ["arriba" | "abajo", "izquierda"
 /** La esquina a la que pertenece una pared, si no es un lado del rectángulo. */
 export const esquinaDe = (p: Pared): Esquina | null => ESQUINAS.find((e) => p === `${e}-h` || p === `${e}-v`) ?? null;
 export const horizontal = (p: Pared) => p === "arriba" || p === "abajo" || p.endsWith("-h");
-export const paredesDe = (recortes: Recorte[] = []): Pared[] => [...LADOS, ...recortes.flatMap(({ esquina: e }): Pared[] => [`${e}-h`, `${e}-v`])];
 
 /** Lado del rectángulo al que equivale una pared: el mismo o, en una esquina que falta, el paralelo que recorta. */
 export function ladoDe(p: Pared): Lado {
@@ -124,26 +122,11 @@ function limitar(r: Recorte, otras: Recorte[]): Recorte {
 }
 const limitarTodas = (recortes: Recorte[]) => recortes.reduce<Recorte[]>((l, r) => [...l, limitar(r, l)], []);
 
-/** Cambia las esquinas que faltan. Puertas y ventanas siguen en su pared; si desaparece, pasan a la que ocupe su sitio. */
-export function conRecortes(m: Medidas, recortes: Recorte[]): Medidas {
-  const huecos = m.huecos.map((h): Hueco => {
-    const antes = tramo(h.pared, m.recortes);
-    const punto = antes.inicio + h.centro * antes.largo;
-    let pared = paredesDe(recortes).includes(h.pared) ? h.pared : ladoDe(h.pared);
-    const lado = tramo(pared, recortes);
-    if (!esquinaDe(pared) && (punto < lado.inicio || punto > lado.inicio + lado.largo)) {
-      const extremo = horizontal(pared) ? (punto < lado.inicio ? "izquierda" : "derecha") : (punto < lado.inicio ? "arriba" : "abajo");
-      const nueva = recortes.find(({ esquina: e }) => ladosDe(e).includes(pared as never) && ladosDe(e).includes(extremo as never));
-      if (nueva && !m.recortes.some((r) => r.esquina === nueva.esquina)) pared = `${nueva.esquina}-${horizontal(pared) ? "h" : "v"}`;
-    }
-    const t = tramo(pared, recortes);
-    return { ...h, pared, centro: t.largo ? entre((punto - t.inicio) / t.largo, 0, 1) : 0.5 };
-  });
-  return {
-    ...m, recortes, huecos, irregular: m.irregular && !esquinasGrandes(recortes).length,
-    escritas: m.escritas && { ancho: m.escritas.ancho, largo: m.escritas.largo },
-  };
-}
+/** Cambia las esquinas que faltan. */
+const conRecortes = (m: Medidas, recortes: Recorte[]): Medidas => ({
+  ...m, recortes, irregular: m.irregular && !esquinasGrandes(recortes).length,
+  escritas: m.escritas && { ancho: m.escritas.ancho, largo: m.escritas.largo },
+});
 
 const poner = (recortes: Recorte[], r: Recorte): Recorte[] => {
   const nuevo = limitar(r, recortes.filter((o) => o.esquina !== r.esquina));
@@ -193,14 +176,7 @@ export function conCotasNuevas(m: Medidas, cotas: Acotada | undefined): Medidas 
   if (!m.cotas) return { ...m, cotas };
   const nuevos = recortesDe(cotas);
   if (!nuevos.length || corregidas(m) || !m.rect) return { ...m, cotas };
-  // Si el rectángulo ha crecido, puertas y ventanas siguen en su sitio del plano.
-  const [a, b] = [m.rect, cotas.rect];
-  const huecos = m.huecos.map((h) => {
-    if (m.recortes.length) return h;
-    const centro = horizontal(h.pared) ? (a.x + h.centro * a.ancho - b.x) / b.ancho : (a.y + h.centro * a.alto - b.y) / b.alto;
-    return { ...h, centro };
-  });
-  return { ...conRecortes({ ...m, rect: b, huecos }, nuevos), cotas };
+  return { ...conRecortes({ ...m, rect: cotas.rect }, nuevos), cotas };
 }
 
 /** Mueve las paredes de una esquina que falta. El desplazamiento va en partes del rectángulo. */

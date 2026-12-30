@@ -3,10 +3,10 @@ import { ESTILOS, MAX_NOTAS, usosPara, type Encargo } from "@/common-app/encargo
 import { formatoM2, type Estancia } from "@/common-app/estancias";
 import { avisoDeMedidas, formatoTamano, medir, type Escala, type Medidas } from "@/common-app/medidas";
 import type { Plano } from "@/common-app/planos";
-import { Marcador, Opcion, PanelMedidas, Pestanas } from "./components";
+import { Marcador, Opcion, PanelMedidas, Pestanas, type CambiosHueco } from "./components";
 import "./ficha.styles.css";
 
-export function Ficha({ plano, estancia, encargo, onCambio, medidas, referencia, onMedidas, onVolver }: {
+export function Ficha({ plano, estancia, encargo, onCambio, medidas, referencia, onMedidas, onHueco, onVolver }: {
   plano: Plano;
   estancia: Estancia;
   encargo: Encargo;
@@ -14,6 +14,7 @@ export function Ficha({ plano, estancia, encargo, onCambio, medidas, referencia,
   medidas: Medidas;
   referencia: Escala | null;
   onMedidas: (m: Medidas) => void;
+  onHueco: (id: number, cambios: CambiosHueco) => void;
   onVolver: () => void;
 }) {
   const titulo = useRef<HTMLHeadingElement>(null);
@@ -83,7 +84,7 @@ export function Ficha({ plano, estancia, encargo, onCambio, medidas, referencia,
         {tamano && <p className="dimensiones">{formatoTamano(tamano)}</p>}
       </div>
       <div className="lateral">
-        <Marcador {...comunes} plano={plano} editando={editando} onEditar={handleEditar} />
+        <Marcador {...comunes} plano={plano} editando={editando} onEditar={handleEditar} onHueco={onHueco} />
       </div>
       <Pestanas
         nombre="Datos de la estancia" activa={pestana} onCambio={setPestana}
