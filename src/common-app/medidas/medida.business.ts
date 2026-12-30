@@ -65,14 +65,15 @@ export function estimarEscala(estancias: Estancia[]): number | null {
   return a ? (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a) : -c / b;
 }
 
-export function medir({ superficie }: Estancia, m: Medidas, referencia: Escala | null): Tamano | null {
+export function medir(estancia: Estancia, m: Medidas, referencia: Escala | null): Tamano | null {
+  const { superficie } = estancia;
   const { recortes } = m;
   if (m.escritas) {
     const { ancho, largo } = m.escritas;
     return ancho && largo ? { ancho, largo, recortes } : null;
   }
   if (m.usaCotas && m.cotas) return { ...m.cotas.tamano, recortes };
-  if (!m.rect) return null;
+  if (!m.rect) return estancia.medidas ?? null;
   const e = referencia && (m.irregular || referencia.deCotas) ? referencia.valor : superficie ? escala(m.rect, superficie, recortes) : null;
   if (!e) return null;
   return { ancho: m.rect.ancho * e, largo: m.rect.alto * e, recortes };

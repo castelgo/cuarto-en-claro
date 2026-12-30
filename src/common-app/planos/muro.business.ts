@@ -6,7 +6,9 @@ const OSCURO = 150;
 const MAX_MUROS = 4000;
 const MAX_OCUPADO = 0.35;
 /** En metros: lo más que puede medir un tramo sin muro para tomarlo por una puerta, también corredera, o un paso. */
-const MAX_PUERTA = 1.6;
+const MAX_PUERTA = 1.65;
+/** Ancho de una puerta de paso, con su holgura. */
+const PUERTA = 0.9;
 /** Junto a una puerta corredera apenas queda muro a la vista. */
 const MIN_MURO = 0.08;
 const LADO_MINIMO = 0.7;
@@ -189,7 +191,9 @@ export function ampliarConMuros(a: Acotada, superficie: number, muros: Rect[]): 
         // El lateral que prolonga la estancia también, si es lo bastante largo.
         const prolonga = lateral(alInicio ? -margen : largo + margen, d);
         const cerrado = (prolonga > 0.6 || (prolonga > 0.3 && (1 - prolonga) * d < MAX_PUERTA * metro)) && lateral(alInicio ? w + margen : largo - w - margen, d) > 0.6;
-        if (ocupado < 0.1 && cerrado && frente(d + margen, de, hasta) > 0.35 && frente(margen, de, hasta) < 0.3 && frente(margen, ...resto) > 0.35) {
+        const tapado = frente(margen, ...resto);
+        const contiguo = tapado > 0.35 || (tapado > 0.1 && (1 - tapado) * (largo - w) < PUERTA * metro);
+        if (ocupado < 0.1 && cerrado && frente(d + margen, de, hasta) > 0.35 && frente(margen, de, hasta) < 0.3 && contiguo) {
           opciones.push({ error, lado, alInicio, w, d });
         }
       }

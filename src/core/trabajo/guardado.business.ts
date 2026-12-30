@@ -31,6 +31,7 @@ export function validarDatos(d: unknown): d is Datos {
   if ([p.muros, p.huecos].some((l) => l !== undefined && !Array.isArray(l))) return false;
   const estanciasBien = p.estancias.every((e: unknown) =>
     esObjeto(e) && Number.isFinite(e.id) && typeof e.nombre === "string" && typeof e.rotulo === "string" && esNumeroONulo(e.superficie) &&
+    (e.medidas === undefined || (esObjeto(e.medidas) && Number(e.medidas.ancho) > 0 && Number(e.medidas.largo) > 0)) &&
     (e.posicion === null || (esObjeto(e.posicion) && Number.isFinite(e.posicion.x) && Number.isFinite(e.posicion.y))));
   return estanciasBien && esObjeto(d.encargos) && esObjeto(d.medidas) &&
     Object.values(d.encargos).every((e) => esObjeto(e) && Array.isArray(e.usos) && typeof e.notas === "string") &&

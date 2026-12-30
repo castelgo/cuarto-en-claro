@@ -46,6 +46,47 @@ describe("leerCotas", () => {
   });
 });
 
+describe("cotas de línea continua", () => {
+  // Plano a 1:50 con el número sobre la línea, a un lado de su centro: [horizontal, valor, inicio, línea].
+  const METRO = 56.693;
+  const PLANO: [boolean, string, number, number][] = [
+    [true, "5,20", 100, 514], [false, "3,70", 330, 150], [true, "3,10", 401, 520], [false, "3,70", 330, 560], [true, "3,00", 100, 287], [false, "3,00", 153, 170],
+  ];
+  const continuas = (cotas: typeof PLANO) => {
+    const textos: Texto[] = [], segmentos: Segmento[] = [];
+    for (const [horizontal, texto, a, linea] of cotas) {
+      const b = a + Number(texto.replace(",", ".")) * METRO, c = a + (b - a) * 0.7;
+      segmentos.push({ horizontal, a, b, linea });
+      textos.push(horizontal ? { texto, x: c - 9, y: linea - 12, ancho: 18, alto: 9 } : { texto, x: linea - 12, y: c - 9, ancho: 9, alto: 18, girado: true });
+    }
+    return { textos, segmentos };
+  };
+
+  it("lee las horizontales y las giradas", () => {
+    const d = continuas(PLANO);
+    const { escala, cotas } = leerCotas(d.textos, d.segmentos)!;
+    expect(cotas.map((c) => [c.horizontal, c.valor, c.a])).toEqual(PLANO.map(([h, v, a]) => [h, Number(v.replace(",", ".")), a]));
+    expect(escala * METRO).toBeCloseTo(1, 3);
+    const l = asignarCotas({ escala, cotas }, [e(1, 19.24, 220, 405), e(2, 11.47, 480, 410)]);
+    expect([l[1]!.tamano, l[2]!.tamano]).toEqual([{ ancho: 5.2, largo: 3.7 }, { ancho: 3.1, largo: 3.7 }]);
+  });
+
+  it("descarta anchos de puerta, espesores de muro y cotas generales que sobresalen", () => {
+    const d = continuas(PLANO);
+    const n = (texto: string, x: number, y: number): Texto => ({ texto, x, y, ancho: 18, alto: 9 });
+    d.textos.push(n("0,82", 250, 400), n("8,90", 340, 78), n("0,10", 395, 78));
+    d.segmentos.push({ horizontal: true, a: 80, b: 610, linea: 90 });
+    const { escala, cotas } = leerCotas(d.textos, d.segmentos)!;
+    expect(cotas.map((c) => c.valor).filter((v) => v < 3)).toEqual([]);
+    expect(escala * METRO).toBeCloseTo(1, 3);
+  });
+
+  it("no deduce una escala de unos pocos números junto a líneas", () => {
+    const d = continuas(PLANO.slice(0, 3));
+    expect(leerCotas(d.textos, d.segmentos)).toBeNull();
+  });
+});
+
 describe("asignarCotas", () => {
   const cotas = leer(REALES)!;
   const estancias = [

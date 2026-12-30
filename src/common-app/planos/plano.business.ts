@@ -1,5 +1,5 @@
 import type { PDFPageProxy } from "pdfjs-dist";
-import { deducirSiglas, detectarEstancias, soltarCuadro, type Deteccion, type Estancia, type Texto } from "@/common-app/estancias";
+import { deducirSiglas, detectarEstancias, sinRepetidos, soltarCuadro, type Deteccion, type Estancia, type Texto } from "@/common-app/estancias";
 import { estimarEscala, MARGEN_SUPERFICIE, type Acotada, type Rect } from "@/common-app/medidas";
 import { asignarCotas, escalarCotas, leerCotas, type Cotas, type Segmento } from "./cota.business";
 import { encuadrar } from "./encuadre.business";
@@ -126,6 +126,14 @@ async function leerSegmentos(pagina: PDFPageProxy, { OPS, Util }: typeof import(
   return segmentos;
 }
 
+/** Sitio que ocupa un texto con la matriz «m» de pdf.js. */
+function situarTexto(texto: string, m: number[], largo: number): Texto {
+  const alto = Math.hypot(m[2]!, m[3]!);
+  const [x, y] = [m[4]!, m[5]!];
+  if (Math.abs(m[1]!) <= Math.abs(m[0]!)) return { texto, x, y: y - alto, ancho: largo, alto };
+  return { texto, x: m[2]! < 0 ? x - alto : x, y: m[1]! < 0 ? y - largo : y, ancho: alto, alto: largo, girado: true };
+}
+
 async function leerPdf(archivo: File): Promise<Plano> {
   const [pdfjs, trabajador] = await Promise.all([import("pdfjs-dist"), import("pdfjs-dist/build/pdf.worker.min.mjs?url")]);
   pdfjs.GlobalWorkerOptions.workerSrc = trabajador.default;
@@ -139,12 +147,8 @@ async function leerPdf(archivo: File): Promise<Plano> {
       const pagina = await pdf.getPage(n);
       const vista = pagina.getViewport({ scale: 1 });
       const { items } = await pagina.getTextContent();
-      const textos = items.flatMap((i): Texto[] => {
-        if (!("str" in i)) return [];
-        const m = pdfjs.Util.transform(vista.transform, i.transform) as number[];
-        const alto = Math.hypot(m[2]!, m[3]!);
-        return [{ texto: i.str, x: m[4]!, y: m[5]! - alto, ancho: i.width, alto }];
-      });
+      const textos = sinRepetidos(items.flatMap((i) =>
+        ("str" in i && i.str.trim() ? [situarTexto(i.str, pdfjs.Util.transform(vista.transform, i.transform) as number[], i.width)] : [])));
       const deteccion = detectarEstancias(textos);
       if (!mejor || deteccion.estancias.length > mejor.deteccion.estancias.length) mejor = { pagina, deteccion, textos };
     }

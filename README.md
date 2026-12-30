@@ -15,7 +15,7 @@ Abre <http://127.0.0.1:5173> y elige un PDF, JPG, PNG o WebP.
 
 ## Cómo detecta
 
-1. Si el PDF contiene texto, lee los rótulos y las superficies tal como están escritos.
+1. Si el PDF contiene texto, lee los rótulos y las superficies tal como están escritos. Si las estancias van numeradas, toma su nombre del cuadro de superficies.
 2. Si es una foto, un PDF escaneado o un plano de CAD con letras dibujadas, reconoce el texto en el propio equipo. Es menos preciso: revisa el resultado.
 3. Compara la suma con la superficie útil declarada, si aparece.
 
@@ -30,6 +30,8 @@ En la ficha de cada estancia puedes indicar su uso, su estilo y tus notas. Todo 
 ## Medir una estancia
 
 Si el PDF lleva las cotas como texto, las estancias acotadas aparecen ya medidas y con su rectángulo colocado. Puedes corregirlas y volver a las cotas.
+
+Si el plano escribe el ancho y el largo de una estancia («5,20 × 1,40 m»), en su rótulo o en el cuadro, también se usan.
 
 Si no, o si a una estancia le faltan cotas:
 

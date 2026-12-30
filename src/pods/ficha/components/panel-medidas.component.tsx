@@ -46,8 +46,9 @@ export function PanelMedidas({ estancia, medidas, tamano, referencia, onCambio }
   );
 
   let origen: ReactNode = null;
-  if (escritas) origen = <>Escritas por ti. {volver}{rect && !cotas && <button type="button" className="enlace" onClick={() => onCambio({ ...medidas, escritas: null })}>Usar las del plano</button>}</>;
+  if (escritas) origen = <>Escritas por ti. {volver}{(rect || estancia.medidas) && !cotas && <button type="button" className="enlace" onClick={() => onCambio({ ...medidas, escritas: null })}>Usar las del plano</button>}</>;
   else if (!tamano) origen = !rect && "Marca la estancia en el plano o escríbelas.";
+  else if (!rect) origen = "Escritas en el plano.";
   else if (!usaCotas) origen = <>Calculadas con el plano, aproximadas. {volver}</>;
   else if (corregidas(medidas)) origen = <>Con las esquinas que has cambiado. {volver}</>;
   else origen = cotas?.deMuros ? "Según los muros del plano. Compruébalas." : cotas?.ampliada ? "Según las cotas y los muros del plano." : "Según las cotas del plano.";

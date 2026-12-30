@@ -33,6 +33,10 @@ El sistema SHALL encontrar las puertas y ventanas en los huecos de los muros rec
 - **WHEN** los muros están dibujados solo con líneas
 - **THEN** no se señala ninguna y todo lo demás funciona igual
 
+#### Scenario: Otras viviendas
+- **WHEN** se leen los planos de prueba de uno, dos y tres dormitorios
+- **THEN** se encuentran sus 9, 13 y 15 puertas y ventanas, con anchos a menos de 5 cm de los que indica cada plano, y el armario no cuenta como puerta
+
 ### Requirement: Sentido de apertura
 El sistema SHALL reconocer en qué extremo tiene las bisagras cada puerta abatible y hacia qué lado abre, a partir del arco dibujado. SHALL distinguir las correderas. Si no puede saberlo, MUST NOT inventarlo.
 

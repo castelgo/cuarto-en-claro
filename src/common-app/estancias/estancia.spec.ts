@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { combinar, cuadra, deducirSiglas, detectarEstancias, soltarCuadro, sumar, type Texto } from "./index";
+import { combinar, cuadra, deducirSiglas, detectarEstancias, interpretar, sinRepetidos, soltarCuadro, sumar, type Texto } from "./index";
 
 const t = (texto: string, x: number, y: number, alto = 8): Texto => ({ texto, x, y, alto, ancho: texto.length * alto * 0.5 });
 const rotulo = (nombre: string, m2: string, x: number, y: number) => [t(nombre, x + 10, y), t(m2, x, y + 10)];
@@ -82,6 +82,52 @@ describe("detectarEstancias", () => {
     const d = combinar([b, a], 20);
     expect(resumen(d)).toEqual([["Dormitorio 1", 10], ["Baño 1", 4]]);
     expect(cuadra(d)).toBe(true);
+  });
+
+  it("une el nombre en varias líneas y lo escribe en minúsculas", () => {
+    const d = detectarEstancias([
+      t("DORMITORIO", 95, 0), t("PRINCIPAL", 97, 11), t("11,47 m²", 99, 23), t("BAÑO", 300, 11), t("6,21 m²", 295, 23), t("SALÓN-", 500, 0), t("COMEDOR", 498, 11), t("19,24 m²", 497, 23),
+    ]);
+    expect(resumen(d)).toEqual([["Salón-comedor", 19.24], ["Dormitorio principal", 11.47], ["Baño", 6.21]]);
+  });
+
+  it("no mezcla las cotas cercanas con el rótulo ni con su superficie", () => {
+    const d = detectarEstancias([
+      t("3,70", 0, 0), t("SALÓN-COMEDOR", 17, 0), t("19,24 m²", 27, 12), { ...t("3,50", 30, 10), ancho: 8, alto: 16, girado: true },
+      t("COCINA", 300, 0), t("9,00 m²", 298, 12), t("3,00", 300, 14),
+    ]);
+    expect(resumen(d)).toEqual([["Salón-comedor", 19.24], ["Cocina", 9]]);
+  });
+
+  it("lee las medidas del rótulo solo si dan su superficie", () => {
+    const d = detectarEstancias([
+      t("TERRAZA", 30, 0), t("5,20 × 1,40 m · 7,28 m²", 0, 12), t("COCINA", 200, 0), t("3,00 x 3,00", 196, 11), t("9,00 m²", 200, 22),
+      t("PASO", 600, 0), t("1,00 x 2,00", 590, 11), t("6,00 m²", 594, 22),
+    ]);
+    expect(d.estancias.map((e) => [e.nombre, e.superficie, e.exterior, e.medidas])).toEqual([
+      ["Cocina", 9, false, { ancho: 3, largo: 3 }], ["Paso", 6, false, undefined], ["Terraza", 7.28, true, { ancho: 5.2, largo: 1.4 }],
+    ]);
+  });
+
+  it("toma del cuadro el nombre de las estancias numeradas", () => {
+    const fila = (n: string, medidas: string, m2: string, y: number) => [t(n, 600, y), t(medidas, 760, y), t(m2, 830, y)];
+    const d = detectarEstancias([
+      t("01", 110, 0), t("4,76 m²", 100, 14), t("03", 310, 0), t("12,16 m²", 298, 14), t("07", 210, 100), t("8,00 m²", 200, 114), t("ARM. 1,32 m²", 400, 0),
+      ...fila("01 Vestíbulo", "1,70 × 2,80", "4,76 m²", 200), ...fila("03 Cocina", "3,20 × 3,80", "12,16 m²", 220),
+      ...fila("07 Baño", "", "9,00 m²", 240), ...fila("09 Armario", "2,20 × 0,60", "1,32 m²", 260),
+    ]);
+    expect(d.estancias.map((e) => [e.nombre, e.posicion!.y < 50, e.medidas?.ancho])).toEqual([["Cocina", true, 3.2], ["Vestíbulo", true, 1.7], ["Armario", true, 2.2]]);
+  });
+
+  it("conserva el nombre del plano y traduce siglas, abreviaturas y catalán", () => {
+    const nombre = (s: string) => interpretar(s).nombre;
+    expect(["VESTÍBULO", "PASO", "SALON-COMEDOR", "Habitación 2"].map(nombre)).toEqual(["Vestíbulo", "Paso", "Salón-comedor", "Habitación 2"]);
+    expect(["DORM. 2", "ARM.", "V", "Rebedor", "SALA-MENJADOR"].map(nombre)).toEqual(["Dormitorio 2", "Armario", "Recibidor", "Recibidor", "Salón-comedor"]);
+    expect(interpretar("Vestíbulo").tipo).toBe("Recibidor");
+  });
+
+  it("quita los textos repetidos en el mismo sitio", () => {
+    expect(sinRepetidos([t("COCINA", 10, 10), t("COCINA", 10.2, 10), t("COCINA", 200, 10), t("BAÑO", 10, 10)])).toHaveLength(3);
   });
 
   it("no inventa estancias", () => {
