@@ -1,7 +1,7 @@
 /* Cabe entero en la ventana, con sus botones. */
-.ampliado { overflow: hidden; max-width: max(18rem, calc((100vh - 12rem) * var(--proporcion))); }
+.ampliado { overflow: hidden; container-type: inline-size; max-width: max(18rem, calc((100vh - 12rem) * var(--proporcion))); }
 .ampliado img { position: absolute; max-width: none; user-select: none; }
-.ampliado .marca { display: grid; place-items: center; cursor: default; translate: calc(-100% - 3.6vw) -50%; }
+.ampliado .etiqueta { position: absolute; z-index: 1; pointer-events: none; }
 .cuarto { position: absolute; pointer-events: none; }
 .cuarto > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .cuarto polygon { fill: none; stroke: var(--tinta); stroke-width: 2; vector-effect: non-scaling-stroke; }

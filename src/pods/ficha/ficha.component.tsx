@@ -6,10 +6,9 @@ import type { Plano } from "@/common-app/planos";
 import { Marcador, Opcion, PanelMedidas } from "./components";
 import "./ficha.styles.css";
 
-export function Ficha({ plano, estancia, numero, encargo, onCambio, medidas, referencia, onMedidas, onVolver }: {
+export function Ficha({ plano, estancia, encargo, onCambio, medidas, referencia, onMedidas, onVolver }: {
   plano: Plano;
   estancia: Estancia;
-  numero: number;
   encargo: Encargo;
   onCambio: (e: Encargo) => void;
   medidas: Medidas;
@@ -49,7 +48,7 @@ export function Ficha({ plano, estancia, numero, encargo, onCambio, medidas, ref
         <p className="alcance">Cuenta qué quieres para esta estancia. La app lo recoge, pero todavía no genera el diseño. Se guarda solo en este navegador.</p>
       </div>
       <div className="lateral">
-        <Marcador {...comunes} plano={plano} numero={numero} editando={editando} onEditar={setEditando} />
+        <Marcador {...comunes} plano={plano} editando={editando} onEditar={setEditando} />
         <PanelMedidas {...comunes} estancias={plano.estancias} onAnadir={handleAnadirHueco} />
       </div>
       <section aria-labelledby="t-ficha">

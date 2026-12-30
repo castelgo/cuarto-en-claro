@@ -4,7 +4,7 @@ import {
   aDistancia, avisoDeMedidas, conRecorte, conRect, contorno, distancia, enPared, estimarEscala, horizontal, ladoDe, largoDePared, mover, moverEntrante,
   nombreDeHueco, rectInicial, tramo, type Escala, type Hueco, type Lado, type Medidas, type Pared, type Rect, type Tamano,
 } from "@/common-app/medidas";
-import type { Plano } from "@/common-app/planos";
+import { sobreRotulo, type Plano } from "@/common-app/planos";
 import "@/common-app/components/plano.styles.css";
 import "./marcador.styles.css";
 
@@ -40,10 +40,9 @@ function acercar(plano: Plano, { posicion, superficie }: Estancia, rect: Rect | 
 
 interface Inicio { x: number; y: number; medidas: Medidas }
 
-export function Marcador({ plano, estancia, numero, medidas, tamano, referencia, editando, onEditar, senalado, onSenalar, onCambio }: {
+export function Marcador({ plano, estancia, medidas, tamano, referencia, editando, onEditar, senalado, onSenalar, onCambio }: {
   plano: Plano;
   estancia: Estancia;
-  numero: number;
   medidas: Medidas;
   tamano: Tamano | null;
   referencia: Escala | null;
@@ -148,7 +147,7 @@ export function Marcador({ plano, estancia, numero, medidas, tamano, referencia,
           style={{ width: `${(plano.ancho / vista.ancho) * 100}%`, left: izquierda(0), top: arriba(0) }}
         />
         {posicion && !editando && (
-          <span className="marca elegida" aria-hidden="true" style={{ left: izquierda(posicion.x), top: arriba(posicion.y) }}>{numero}</span>
+          <span className="etiqueta elegida" aria-hidden="true" style={sobreRotulo(posicion, plano, vista)}>{estancia.nombre}</span>
         )}
         {rect && (
           <div

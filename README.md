@@ -23,7 +23,9 @@ Todavía no lee bien la letra manuscrita, ni las cotas de fotos y PDF escaneados
 
 ## Elegir una estancia
 
-Pulsa «Diseñar» en una estancia para indicar su uso, su estilo y tus notas. Todo es opcional. La app todavía no genera el diseño.
+El plano muestra el nombre de cada estancia. Al pasar por encima ves sus datos y puedes corregirlos; al hacer clic, abres su diseño. En una pantalla táctil, el primer toque muestra los datos y «Diseñar».
+
+En la ficha de cada estancia puedes indicar su uso, su estilo y tus notas. Todo es opcional. La app todavía no genera el diseño.
 
 ## Medir una estancia
 

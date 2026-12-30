@@ -1,19 +1,11 @@
-.plano { position: sticky; top: 1rem; background: var(--cal); }
+.plano { position: relative; background: var(--cal); }
 /* El blanco del dibujo toma el color de la página; los trazos no cambian. */
 .plano img { display: block; width: 100%; mix-blend-mode: multiply; }
-.marca { position: absolute; width: 2.15rem; height: 2.15rem; padding: 0; border: 0; border-radius: 50%; background: var(--tinta); color: var(--cal); font-size: 1rem; font-weight: 600; line-height: 1; cursor: pointer; translate: calc(-100% - 1.5vw) -50%; transition: background 0.15s, color 0.15s, box-shadow 0.15s; }
-.marca::after { content: ""; position: absolute; inset: -0.4rem; }
-/* Al pasar por encima se insinúa la selección; al pulsar, el número queda en amarillo. */
-@media (hover: hover) {
-  button.marca:hover { color: var(--luz); box-shadow: inset 0 0 0 3px var(--luz); z-index: 2; }
-}
-.marca[aria-pressed="true"], .marca.elegida { background: var(--luz); color: var(--tinta); box-shadow: inset 0 0 0 1.5px var(--tinta); z-index: 1; }
-@media (hover: hover) {
-  button.marca[aria-pressed="true"]:hover { color: var(--tinta); box-shadow: inset 0 0 0 1.5px var(--tinta); }
-}
-@media (max-width: 60rem) {
-  .plano { position: relative; top: 0; }
-}
+/* Nombre de una estancia. En el plano va justo encima de su rótulo original, para poder compararlos. */
+.etiqueta { width: max-content; min-width: min-content; padding: 0.3rem 0.55rem; border: 1.5px solid var(--tinta); background: var(--tinta); color: var(--cal); font-size: 1rem; font-weight: 600; line-height: 1.15; text-align: center; transition: background 0.15s, color 0.15s; }
+.plano .etiqueta { display: block; position: relative; max-width: max(4.5rem, var(--ancho, 9rem)); translate: calc(-50% + var(--dx, 0px)) calc(-100% - var(--rotulo, 0px) + var(--dy, 0px)); }
+.etiqueta.elegida { background: var(--luz); color: var(--tinta); }
 @media (max-width: 30rem) {
-  .marca { width: 1.15rem; height: 1.15rem; font-size: 0.65rem; translate: calc(-100% - 2.6vw) -50%; }
+  .plano .etiqueta { padding: 0.15rem 0.3rem; font-size: 0.75rem; }
+  .plano button.etiqueta::after { content: ""; position: absolute; inset: -0.45rem -0.2rem; }
 }

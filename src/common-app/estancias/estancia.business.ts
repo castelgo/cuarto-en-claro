@@ -211,6 +211,13 @@ export function detectarEstancias(textos: Texto[], ocr = false): Deteccion {
   return { estancias, utilDeclarada };
 }
 
+/** Si todas las cifras forman una columna, vienen de un cuadro y no se sabe dónde está cada estancia. */
+export function soltarCuadro(estancias: Estancia[]): Estancia[] {
+  const l = estancias.flatMap((e) => (e.posicion ? [e.posicion] : []));
+  const lado = (eje: "x" | "y") => Math.max(...l.map((p) => p[eje])) - Math.min(...l.map((p) => p[eje]));
+  return l.length > 2 && lado("x") < lado("y") * 0.1 ? estancias.map((e) => ({ ...e, posicion: null })) : estancias;
+}
+
 export function sumar(estancias: Estancia[]) {
   const suma = (l: Estancia[]) => Math.round(l.reduce((s, e) => s + (e.superficie ?? 0), 0) * 100) / 100;
   return { interior: suma(estancias.filter((e) => !e.exterior)), exterior: suma(estancias.filter((e) => e.exterior)) };

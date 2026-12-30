@@ -27,7 +27,6 @@ function useCrearTrabajo() {
   const [plano, setPlano] = useState<Plano | null>(null);
   const [leyendo, setLeyendo] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [activa, setActiva] = useState<number | null>(null);
   const [lectura, setLectura] = useState(0);
   const [encargos, setEncargos] = useState<Record<number, Encargo>>({});
   const [medidas, setMedidas] = useState<Record<number, Medidas>>({});
@@ -70,7 +69,6 @@ function useCrearTrabajo() {
       setLectura(Date.now());
       setEncargos({});
       setMedidas(medidasDeCotas(leido.estancias, leido.acotadas));
-      setActiva(null);
       setTocado(false);
       if (paso.fase !== "estancias") ir(ESTANCIAS);
       window.scrollTo(0, 0);
@@ -110,7 +108,6 @@ function useCrearTrabajo() {
   function anadirEstancia() {
     const id = siguiente.current++;
     cambiarEstancias((l) => [...l, { id, nombre: "", rotulo: "", superficie: null, exterior: false, posicion: null }]);
-    setActiva(id);
     return id;
   }
 
@@ -124,12 +121,11 @@ function useCrearTrabajo() {
   }
 
   // La estancia de la ficha abierta, si es de este plano y tiene lo necesario para diseñarla.
-  const indice = plano && paso.fase === "ficha" && paso.lectura === lectura ? plano.estancias.findIndex((e) => e.id === paso.id) : -1;
-  const elegida = plano?.estancias[indice];
-  const abierta = elegida && !datoQueFalta(elegida) ? { estancia: elegida, numero: indice + 1 } : null;
+  const elegida = paso.fase === "ficha" && paso.lectura === lectura ? plano?.estancias.find((e) => e.id === paso.id) : undefined;
+  const abierta = elegida && !datoQueFalta(elegida) ? elegida : null;
 
   return {
-    plano, lectura, encargos, medidas, abierta, activa, setActiva,
+    plano, lectura, encargos, medidas, abierta,
     leyendo, recuperando, error, avisoGuardado,
     elegir, borrar, editarEstancia, quitarEstancia, anadirEstancia, cambiarEncargo, cambiarMedidas,
   };

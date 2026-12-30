@@ -1,43 +1,54 @@
-import type { RefObject } from "react";
-import type { Encargo } from "@/common-app/encargos";
+import { useMemo, useState, type CSSProperties, type RefObject } from "react";
 import type { Estancia } from "@/common-app/estancias";
-import type { Plano } from "@/common-app/planos";
-import { FilaEstancia, PlanoMarcado, Resumen } from "./components";
-import type { Falta } from "./estancias.vm";
+import type { Rect } from "@/common-app/medidas";
+import { encuadrar, sobreRotulo, type Plano } from "@/common-app/planos";
+import { EtiquetaEstancia, PlanoVivienda, Resumen, type DatosEstancia } from "./components";
+import type { usePopup } from "./popup.hook";
+import "./estancias.styles.css";
 
-export function Estancias({ lista, plano, encargos, tamanoDe, activa, falta, onActivar, onSenalar, onEditar, onQuitar, onDisenar, onAnadir }: {
-  lista: RefObject<HTMLUListElement | null>;
+export function Estancias({ titulo, plano, popup, datosDe, rectDe, onAnadir }: {
+  titulo: RefObject<HTMLHeadingElement | null>;
   plano: Plano;
-  encargos: Record<number, Encargo>;
-  tamanoDe: (e: Estancia) => string | null;
-  activa: number | null;
-  falta: Falta | null;
-  onActivar: (id: number) => void;
-  onSenalar: (id: number) => void;
-  onEditar: (id: number, cambios: Partial<Estancia>) => void;
-  onQuitar: (id: number) => void;
-  onDisenar: (e: Estancia) => void;
+  popup: ReturnType<typeof usePopup>;
+  datosDe: (e: Estancia) => DatosEstancia;
+  rectDe: (e: Estancia) => Rect | null;
   onAnadir: () => void;
 }) {
   const { estancias } = plano;
-  const mayor = Math.max(1, ...estancias.map((e) => e.superficie ?? 0));
+  const [entera, setEntera] = useState(false);
+  // Corregir un nombre o los m² no debe mover el plano.
+  const encuadre = useMemo(() => encuadrar(plano), [plano.imagen, plano.muros]);
+  const hoja = useMemo(() => ({ x: 0, y: 0, ancho: plano.ancho, alto: plano.alto }), [plano.imagen]);
+  const vista = entera ? hoja : encuadre;
+  const sinSituar = estancias.filter((e) => !e.posicion);
+
+  /** Encima del rótulo original y, si se conoce la estancia, sin pasarse de su ancho. */
+  const enPlano = (e: Estancia) => {
+    const rect = rectDe(e);
+    return { ...sobreRotulo(e.posicion!, plano, vista), "--ancho": rect ? `${(rect.ancho / vista.ancho) * 92}cqw` : "9rem" } as CSSProperties;
+  };
+
   return (
-    <main>
-      <PlanoMarcado plano={plano} activa={activa} onSenalar={onSenalar} />
-      <section aria-labelledby="t-estancias">
-        <h2 id="t-estancias">{estancias.length === 1 ? "1 estancia" : `${estancias.length} estancias`}</h2>
+    <main className="vista-estancias">
+      <div className="datos">
+        <h2 ref={titulo} tabIndex={-1}>{estancias.length === 1 ? "1 estancia" : `${estancias.length} estancias`}</h2>
         <Resumen plano={plano} />
-        <ul ref={lista} className="estancias">
-          {estancias.map((e, i) => (
-            <FilaEstancia
-              key={e.id} estancia={e} numero={i + 1} proporcion={(e.superficie ?? 0) / mayor}
-              tamano={tamanoDe(e)} encargo={encargos[e.id]} activa={activa === e.id} falta={falta?.id === e.id ? falta.dato : null}
-              onActivar={() => onActivar(e.id)} onEditar={(cambios) => onEditar(e.id, cambios)} onQuitar={() => onQuitar(e.id)} onDisenar={() => onDisenar(e)}
-            />
-          ))}
-        </ul>
+      </div>
+      <PlanoVivienda plano={plano} vista={vista} rects={Object.fromEntries(estancias.map((e) => [e.id, rectDe(e)]))}>
+        {estancias.filter((e) => e.posicion).map((e) => <EtiquetaEstancia key={e.id} popup={popup} style={enPlano(e)} {...datosDe(e)} />)}
+      </PlanoVivienda>
+      <div className="extra">
+        {sinSituar.length > 0 && (
+          <section className="sin-situar" aria-labelledby="t-sin-situar">
+            <h3 id="t-sin-situar">Sin situar en el plano</h3>
+            <div>{sinSituar.map((e) => <EtiquetaEstancia key={e.id} popup={popup} {...datosDe(e)} />)}</div>
+          </section>
+        )}
         <button type="button" className="boton claro" onClick={onAnadir}>Añadir estancia</button>
-      </section>
+        {encuadre.ancho < plano.ancho && (
+          <button type="button" className="boton claro" onClick={() => setEntera(!entera)}>{entera ? "Ver solo la vivienda" : "Ver hoja completa"}</button>
+        )}
+      </div>
     </main>
   );
 }

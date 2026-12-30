@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { combinar, cuadra, deducirSiglas, detectarEstancias, sumar, type Texto } from "./index";
+import { combinar, cuadra, deducirSiglas, detectarEstancias, soltarCuadro, sumar, type Texto } from "./index";
 
 const t = (texto: string, x: number, y: number, alto = 8): Texto => ({ texto, x, y, alto, ancho: texto.length * alto * 0.5 });
 const rotulo = (nombre: string, m2: string, x: number, y: number) => [t(nombre, x + 10, y), t(m2, x, y + 10)];
@@ -37,6 +37,13 @@ describe("detectarEstancias", () => {
     ]);
     expect(resumen(d)).toEqual([["Salón", 20], ["Baño", 4]]);
     expect(d.utilDeclarada).toBe(24);
+  });
+
+  it("no sitúa en el plano las estancias leídas de un cuadro", () => {
+    const fila = (id: number, x: number, y: number) => ({ id, nombre: `E${id}`, rotulo: "", superficie: 5, exterior: false, posicion: { x, y } });
+    expect(soltarCuadro([fila(1, 200, 0), fila(2, 203, 30), fila(3, 200, 60)]).every((e) => e.posicion === null)).toBe(true);
+    const repartidas = [fila(1, 200, 0), fila(2, 300, 30), fila(3, 200, 60)];
+    expect(soltarCuadro(repartidas)).toEqual(repartidas);
   });
 
   it("acepta palabras conocidas sin superficie y conserva las siglas desconocidas", () => {

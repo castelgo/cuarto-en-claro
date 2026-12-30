@@ -13,7 +13,7 @@ function Pantalla() {
   if (!plano || paso.fase === "inicio") return <PortadaLayout><Portada /></PortadaLayout>;
   // La lista y la ficha comparten armazón, para que la cabecera conserve el foco al pasar de una a otra.
   return (
-    <AppLayout abierta={abierta?.estancia.nombre}>
+    <AppLayout abierta={abierta?.nombre}>
       {abierta ? <FichaContainer /> : <EstanciasContainer key={lectura} />}
     </AppLayout>
   );

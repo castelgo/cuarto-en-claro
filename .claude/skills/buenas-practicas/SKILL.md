@@ -57,7 +57,7 @@ Excepciones a la guía:
   - `--borde`: borde de campos y casillas. `--salvia`: líneas suaves y texto secundario sobre `--tinta`.
   - `--luz` (amarillo): solo lo activo y la luz. Sobre fondo claro va siempre con texto o borde `--tinta`.
   - `--texto-s`, `--texto-m` y `--texto-l`; los títulos tienen su propio tamaño fluido.
-- Se separa con líneas y espacio: esquinas rectas, sin sombras ni tarjetas. Los círculos son solo para números de estancia, puntos de ajuste y opciones excluyentes.
+- Se separa con líneas y espacio: esquinas rectas, sin sombras ni tarjetas. Solo lo que flota (popups y modales) lleva fondo y borde propios. Los círculos son solo para puntos de ajuste y opciones excluyentes.
 - Una acción principal lleva `.boton`; las secundarias, `.boton claro` o `.enlace` (texto subrayado).
 - Contraste mínimo: 4,5:1 en textos y 3:1 en controles y foco. Un fondo oscuro cambia `--foco` a `--luz`.
 - Toda animación respeta «reducir movimiento», y su estado sin animar es el final. Si dura más de 5 segundos, se puede pausar.

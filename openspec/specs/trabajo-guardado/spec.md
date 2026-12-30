@@ -15,7 +15,7 @@ El sistema SHALL guardar en el navegador del usuario el plano leído, las estanc
 
 #### Scenario: Volver otro día
 - **WHEN** el usuario cierra el navegador y abre la app más tarde
-- **THEN** encuentra la lista de estancias de su plano tal como la dejó
+- **THEN** encuentra las estancias de su plano tal como las dejó
 
 #### Scenario: Recarga inmediata
 - **WHEN** el usuario escribe una nota y recarga justo después

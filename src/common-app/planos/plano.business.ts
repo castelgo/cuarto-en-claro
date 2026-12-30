@@ -1,5 +1,5 @@
 import type { PDFPageProxy } from "pdfjs-dist";
-import { deducirSiglas, detectarEstancias, type Deteccion, type Estancia, type Texto } from "@/common-app/estancias";
+import { deducirSiglas, detectarEstancias, soltarCuadro, type Deteccion, type Estancia, type Texto } from "@/common-app/estancias";
 import { MARGEN_SUPERFICIE, type Acotada } from "@/common-app/medidas";
 import { asignarCotas, escalarCotas, leerCotas, type Cotas, type Segmento } from "./cota.business";
 import { crearLienzo } from "./lienzo.business";
@@ -30,8 +30,10 @@ async function dibujar(pagina: PDFPageProxy, lado: number) {
   return lienzo;
 }
 
-const conCotasDe = (plano: Leido, cotas: Cotas | null, lienzo: HTMLCanvasElement): Plano =>
-  conMuros({ ...plano, escalaCotas: cotas?.escala ?? null, acotadas: cotas ? asignarCotas(cotas, plano.estancias) : {} }, lienzo);
+function conCotasDe(plano: Leido, cotas: Cotas | null, lienzo: HTMLCanvasElement): Plano {
+  const estancias = soltarCuadro(plano.estancias);
+  return conMuros({ ...plano, estancias, escalaCotas: cotas?.escala ?? null, acotadas: cotas ? asignarCotas(cotas, estancias) : {} }, lienzo);
+}
 
 /** Busca los muros en el dibujo y ajusta a ellos lo que las cotas dejan incompleto o impreciso. */
 function conMuros(plano: Plano, lienzo: HTMLCanvasElement): Plano {

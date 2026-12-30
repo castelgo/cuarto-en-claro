@@ -1,0 +1,23 @@
+.casa main.vista-estancias { grid-template: "datos plano" auto "extra plano" 1fr / minmax(14rem, 19rem) minmax(0, 1fr); row-gap: 0; }
+.vista-estancias .datos { grid-area: datos; }
+.vista-estancias .vivienda { grid-area: plano; }
+.vista-estancias .extra { grid-area: extra; display: flex; flex-direction: column; align-items: start; margin-top: 1.4rem; }
+.vista-estancias h2 { font-size: clamp(2.6rem, 4vw, 3.4rem); }
+.vista-estancias h2:focus { outline: 0; }
+.sin-situar { margin-bottom: 1.2rem; }
+.sin-situar h3 { font-size: var(--texto-m); font-weight: 600; margin-bottom: 0.6rem; }
+.sin-situar > div { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+/* Todo el ancho, sin pasar de la altura de la ventana. */
+.vivienda { width: min(100%, (100vh - 7.5rem) * var(--proporcion)); justify-self: center; container-type: inline-size; }
+.vivienda .hoja { position: absolute; inset: 0; overflow: hidden; }
+.vivienda img { position: absolute; max-width: none; }
+/* Solo un punto de anclaje: la etiqueta se dibuja desplazada y su sitio original no debe recibir el ratón ni ensanchar la página. */
+.vivienda .estancia { position: absolute; width: 0; height: 0; }
+.estancia { position: relative; }
+.estancia.abierta { z-index: 2; }
+@media (max-width: 60rem) {
+  .casa main.vista-estancias { grid-template: "datos" "plano" "extra" / minmax(0, 1fr); }
+  .vivienda { width: 100%; margin-top: 1.4rem; }
+  .vista-estancias .extra { flex-flow: row wrap; column-gap: 1.6rem; }
+  .sin-situar { flex-basis: 100%; }
+}

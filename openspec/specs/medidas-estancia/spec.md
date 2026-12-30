@@ -123,17 +123,6 @@ El sistema SHALL conservar por separado las medidas, puertas y ventanas de cada 
 - **WHEN** el usuario lee otro plano o recarga la página
 - **THEN** al recargar, todo lo medido se conserva; al leer otro plano, no
 
-### Requirement: Medidas en la lista
-El sistema SHALL mostrar en la lista el ancho y el largo de las estancias que ya los tienen.
-
-#### Scenario: Estancia medida
-- **WHEN** el usuario vuelve al plano tras medir una estancia
-- **THEN** su fila muestra el ancho y el largo, e indica si tiene forma de L
-
-#### Scenario: Estancia sin medir
-- **WHEN** una estancia no tiene medidas
-- **THEN** su fila no muestra ninguna y se puede seguir diseñando
-
 ### Requirement: Lectura de cotas
 El sistema SHALL leer las cotas de los planos en PDF que las contengan como texto junto a su línea, sin IA ni envío de datos, y MUST descartar las que no concuerden con la escala de las demás.
 
@@ -154,7 +143,7 @@ El sistema SHALL proponer el ancho, el largo y el rectángulo de cada estancia q
 
 #### Scenario: Estancia rectangular
 - **WHEN** el dormitorio 2 tiene cotas de 2,00 y 4,00 m
-- **THEN** su ficha y la lista muestran 2,00 × 4,00 m sin que el usuario marque nada, y el rectángulo aparece ya colocado
+- **THEN** su ficha y su popup muestran 2,00 × 4,00 m sin que el usuario marque nada, y el rectángulo aparece ya colocado
 
 #### Scenario: Varias cotas en la misma dirección
 - **WHEN** el salón tiene dos cotas horizontales, de 3,34 y 4,39 m, y una vertical de 6,20 m
@@ -240,3 +229,14 @@ En un plano con cotas, el sistema SHALL proponer la forma de cada estancia sin c
 #### Scenario: Forma dudosa
 - **WHEN** ninguna forma da la superficie, o la dan varias distintas
 - **THEN** no se propone ninguna y el usuario puede marcar la estancia en el plano
+
+### Requirement: Medidas en el popup
+El sistema SHALL mostrar en el popup de cada estancia su ancho y su largo, si los tiene.
+
+#### Scenario: Estancia con medidas
+- **WHEN** el usuario señala una estancia que ya tiene medidas
+- **THEN** su popup muestra el ancho y el largo, e indica si tiene forma de L
+
+#### Scenario: Estancia sin medidas
+- **WHEN** una estancia no tiene medidas
+- **THEN** su popup no muestra ninguna y se puede seguir diseñando

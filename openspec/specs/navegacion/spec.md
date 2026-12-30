@@ -9,8 +9,8 @@ Permite al usuario saber en qué fase está y moverse entre ellas, desde la elec
 ### Requirement: Ruta de navegación
 El sistema SHALL mostrar, cuando hay un plano leído, la ruta «Inicio», «Estancias» y el nombre de la estancia abierta, con acceso directo a las fases anteriores.
 
-#### Scenario: En la lista de estancias
-- **WHEN** el usuario ve el plano y la lista
+#### Scenario: En la página de estancias
+- **WHEN** el usuario ve el plano con sus estancias
 - **THEN** la ruta muestra «Inicio» como enlace y «Estancias» como fase actual
 
 #### Scenario: En una ficha
@@ -30,7 +30,7 @@ El sistema SHALL permitir, desde el inicio, continuar con el plano guardado o el
 
 #### Scenario: Continuar
 - **WHEN** el usuario vuelve al inicio con un plano guardado y pulsa «Continuar con tu plano»
-- **THEN** ve su lista de estancias
+- **THEN** ve su plano con las estancias
 
 #### Scenario: Primera visita
 - **WHEN** no hay ningún plano guardado
@@ -41,11 +41,11 @@ El sistema SHALL recorrer las fases visitadas con los botones Atrás y Adelante 
 
 #### Scenario: Atrás
 - **WHEN** el usuario abre una ficha y pulsa Atrás dos veces
-- **THEN** pasa a la lista de estancias y después al inicio, sin salir de la app
+- **THEN** pasa a la página de estancias y después al inicio, sin salir de la app
 
 #### Scenario: Fase que ya no existe
 - **WHEN** Atrás o Adelante llevan a la ficha de una estancia quitada o de un plano sustituido
-- **THEN** se muestra la lista de estancias actual
+- **THEN** se muestra la página de estancias actual
 
 ### Requirement: Navegación accesible
 La ruta SHALL poder usarse con teclado y lector de pantalla, e indicar cuál es la fase actual sin depender solo del color.

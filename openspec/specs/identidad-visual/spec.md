@@ -25,12 +25,12 @@ La interfaz SHALL usar fondos lisos y una sola tipografía, geométrica y con po
 El sistema SHALL usar el amarillo como único color de acento, para representar la luz y lo que está activo. Los avisos usan un color propio.
 
 #### Scenario: Estancia activa
-- **WHEN** el usuario elige una estancia
-- **THEN** su número en el plano y su barra en la lista se vuelven amarillos, y los de las demás no; el número no cambia de tamaño
+- **WHEN** está abierto el popup de una estancia
+- **THEN** su nombre en el plano se vuelve amarillo con borde verde pino, y los demás no; no cambia de sitio ni de tamaño
 
 #### Scenario: Estancia que se puede elegir
-- **WHEN** el usuario pone el ratón sobre un número del plano sin elegir
-- **THEN** la cifra y el borde del círculo se vuelven amarillos y el fondo sigue oscuro para distinguirlo de la estancia activa
+- **WHEN** ningún popup está abierto
+- **THEN** los nombres del plano se ven en claro sobre verde pino, y el cursor indica que se pueden pulsar
 
 #### Scenario: Opción elegida en la ficha
 - **WHEN** el usuario elige un uso o un estilo
@@ -55,7 +55,7 @@ La app SHALL identificarse con un logo vectorial: una habitación en planta con 
 La interfaz SHALL usar un verde pino muy oscuro para textos, líneas y fondos oscuros, y un blanco verdoso para los fondos claros. Aparte de sus tonos intermedios y del vídeo de la portada, solo SHALL añadir el amarillo de acento y el color de los avisos.
 
 #### Scenario: Pantallas de trabajo
-- **WHEN** el usuario ve la lista de estancias o una ficha
+- **WHEN** el usuario ve la página de estancias o una ficha
 - **THEN** el fondo es claro y los textos y las líneas son verde pino
 
 #### Scenario: Plano leído
@@ -85,27 +85,12 @@ La portada SHALL ocupar toda la ventana, con un vídeo de fondo sin sonido de un
 - **WHEN** la ventana mide 320 píxeles de ancho
 - **THEN** el nombre, los textos y los botones se leen sobre el vídeo sin solaparse ni desbordar a los lados
 
-### Requirement: Líneas en lugar de cajas
-La interfaz SHALL separar y agrupar con líneas finas, espacio y tamaño de letra, con esquinas rectas y sin sombras ni tarjetas. Los círculos se reservan para los números de las estancias, los puntos de ajuste y las opciones excluyentes.
-
-#### Scenario: Lista de estancias
-- **WHEN** el usuario ve la lista
-- **THEN** cada estancia está separada por una línea cuyo tramo grueso representa su tamaño respecto a la mayor
-
-#### Scenario: Medidas en la ficha
-- **WHEN** el usuario ve las medidas de una estancia
-- **THEN** aparecen en filas de nombre y valor separadas por líneas, y los valores se pueden corregir ahí mismo
-
-#### Scenario: Acciones de distinta importancia
-- **WHEN** una pantalla ofrece una acción principal y otras secundarias
-- **THEN** la principal tiene fondo y las secundarias son texto subrayado
-
 ### Requirement: Legibilidad
 Los textos SHALL tener un contraste mínimo de 4,5:1 con su fondo, y los controles y su foco, de 3:1. El amarillo MUST NOT usarse solo sobre un fondo claro: se acompaña de texto o borde verde pino.
 
 #### Scenario: Elemento activo sobre fondo claro
-- **WHEN** una opción o un número activo se muestra sobre el fondo claro o el plano
-- **THEN** se distingue también por su borde, su marca o su cifra en verde pino
+- **WHEN** una opción o un nombre activo se muestra sobre el fondo claro o el plano
+- **THEN** se distingue también por su borde, su marca o su texto en verde pino
 
 #### Scenario: Texto sobre el vídeo
 - **WHEN** detrás de un texto de la portada pasa la zona más clara del vídeo
@@ -114,3 +99,18 @@ Los textos SHALL tener un contraste mínimo de 4,5:1 con su fondo, y los control
 #### Scenario: Foco del teclado en la portada
 - **WHEN** el usuario recorre la portada con el teclado
 - **THEN** el contorno del foco se ve con claridad sobre el fondo oscuro
+
+### Requirement: Líneas y esquinas rectas
+La interfaz SHALL separar y agrupar con líneas finas, espacio y tamaño de letra, con esquinas rectas y sin sombras ni tarjetas. Los círculos se reservan para los puntos de ajuste y las opciones excluyentes. Solo lo que flota sobre la página, como un popup o un modal, SHALL llevar fondo y borde propios.
+
+#### Scenario: Popup sobre el plano
+- **WHEN** se abre el popup de una estancia
+- **THEN** se distingue del dibujo por su fondo liso y su borde fino, sin sombra
+
+#### Scenario: Medidas en la ficha
+- **WHEN** el usuario ve las medidas de una estancia
+- **THEN** aparecen en filas de nombre y valor separadas por líneas, y los valores se pueden corregir ahí mismo
+
+#### Scenario: Acciones de distinta importancia
+- **WHEN** una pantalla ofrece una acción principal y otras secundarias
+- **THEN** la principal tiene fondo y las secundarias son texto subrayado
