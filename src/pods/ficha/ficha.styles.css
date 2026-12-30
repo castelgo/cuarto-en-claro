@@ -1,16 +1,20 @@
-.casa main.ficha { grid-template: "cabecera" "plano" "datos" "volver" / minmax(0, 1fr); gap: 1.6rem 3rem; padding-block: 1.1rem 1.5rem; }
+.casa main.ficha { grid-template: "cabecera" "plano" "datos" "volver" / minmax(0, 1fr); gap: 1.3rem 1.5rem; padding-block: 1.1rem 1.2rem; }
 .cabecera { grid-area: cabecera; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1.2rem; }
 .ficha .cabecera h2 { margin: 0; font-size: clamp(2rem, 3.4vw, 2.9rem); overflow-wrap: anywhere; }
 .ficha h2:focus { outline: 0; }
 .cabecera .suma, .cabecera .dimensiones { font-size: var(--texto-l); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .cabecera .dimensiones { color: var(--corteza); }
-.lateral { grid-area: plano; }
-.lateral .nota { max-width: none; margin-top: 0.6rem; }
-.panel { grid-area: datos; min-width: 0; }
-.panel > * + * { margin-top: 1.8rem; }
+/* Dos tarjetas: la del dibujo, clara y con borde; la de la configuración, en un tono más oscuro. */
+.lateral, .panel { --radio: 0.875rem; --relleno: 1.2rem 1.3rem; min-width: 0; border-radius: var(--radio); }
+.lateral { grid-area: plano; container-type: inline-size; border: 1px solid var(--borde); }
+.lateral .ampliado { border-radius: calc(var(--radio) - 1px); }
+.lateral .nota { max-width: none; margin: 0; padding: 0.6rem 1rem 0.7rem; }
+.lateral .con-herramientas:has(.leyenda) + .nota, .lateral .nota + .nota { padding-top: 0; }
+.panel { grid-area: datos; padding: var(--relleno); background: var(--bruma); }
+.panel > * + * { margin-top: 1.5rem; }
 .ficha .final { grid-area: volver; justify-self: start; }
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-.encargo > * + * { margin-top: 1.8rem; }
+.encargo > * + * { margin-top: 1.5rem; }
 .encargo legend, .notas label, .medidas h3 { display: block; padding: 0; font-size: 1.15rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
 legend small { display: inline; margin-left: 0.4rem; font-weight: 400; letter-spacing: 0; }
 .ayuda { font-size: var(--texto-s); color: var(--corteza); }
@@ -20,22 +24,31 @@ legend small { display: inline; margin-left: 0.4rem; font-weight: 400; letter-sp
 .descripcion { margin-top: 0.4rem; }
 .notas { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0.5rem 1rem; }
 .notas .ayuda { grid-area: 1 / 2; }
-.notas textarea { grid-column: 1 / -1; width: 100%; margin: 0; padding: 0.5rem 0.7rem; border: 1px solid var(--borde); background: transparent; font-size: 1rem; resize: vertical; }
+.notas textarea { grid-column: 1 / -1; width: 100%; margin: 0; padding: 0.5rem 0.7rem; border: 1px solid var(--borde); background: var(--cal); font-size: 1rem; resize: vertical; }
 .notas textarea::placeholder { color: var(--corteza); }
 .notas textarea:focus { outline: 2px solid var(--tinta); outline-offset: -1px; }
 /* Dos columnas: el plano, grande, se queda a la vista. */
 @media (min-width: 60.01rem) {
-  .casa main.ficha { grid-template: "cabecera cabecera" auto "plano datos" 1fr / minmax(0, 1fr) clamp(23rem, 38vw, 33rem); }
+  .casa main.ficha { grid-template: "cabecera cabecera" auto "plano datos" 1fr / minmax(0, 1fr) clamp(23rem, 41vw, 36rem); }
   .cabecera { padding-right: 13rem; }
   .ficha .final { grid-area: 1 / 2; justify-self: end; align-self: start; padding-block: 0.6rem; }
-  .lateral { position: sticky; top: 1rem; }
+  .lateral, .panel { align-self: stretch; }
+  /* Cabe entero en la ventana, debajo de la cabecera, y sigue a la vista si la configuración es más larga. */
+  .lateral .con-herramientas { position: sticky; top: 0; }
+  .lateral .ampliado { aspect-ratio: auto; height: max(18rem, min(calc(100vh - 17.2rem), 130cqw)); }
 }
 /* Ventana baja, como la de un portátil pequeño. */
 @media (min-width: 60.01rem) and (max-height: 48rem) {
   .casa main.ficha { row-gap: 1.1rem; padding-block: 0.8rem; }
   .ficha .cabecera h2 { font-size: 2.3rem; }
-  .panel > * + * { margin-top: 1rem; }
-  .encargo > * + * { margin-top: 0.9rem; }
-  .ficha .opcion { padding-block: 0.15rem; }
+  .lateral .ampliado { height: max(18rem, min(calc(100vh - 15.7rem), 130cqw)); }
+  .panel { --relleno: 0.8rem 1.1rem; }
+  .panel > * + * { margin-top: 0.8rem; }
+  .encargo > * + * { margin-top: 0.8rem; }
+  .ficha .opcion { padding-block: 0.1rem; }
   .notas textarea { height: 2.7rem; }
+}
+@media (max-width: 45rem) {
+  .panel { --relleno: 1rem; }
+  .encargo .usos, .estilos { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
 }

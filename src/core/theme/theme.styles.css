@@ -6,6 +6,8 @@
   --borde: #8f7c6b;
   --corteza: #69533f;
   --luz: #c5d86d; /* pistacho */
+  --ventana: #4a9bd1; /* solo en el plano */
+  --puerta: #de7a3e;
   --aviso: #8f2416;
   --aviso-fondo: #f7d9cf;
   --foco: var(--tinta);

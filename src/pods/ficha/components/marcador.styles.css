@@ -1,14 +1,15 @@
-/* Cabe entero en la ventana, debajo de la cabecera. */
-.con-herramientas { position: relative; max-width: max(18rem, calc((100vh - 15rem) * var(--proporcion))); }
-.ampliado { overflow: hidden; container-type: inline-size; isolation: isolate; }
-.herramientas { position: absolute; right: 0.6rem; bottom: 0.6rem; z-index: 2; display: grid; gap: 0.2rem; padding: 0.3rem; border-radius: 0.8rem; background: var(--tinta); }
+/* «--pie» es el alto de la leyenda, debajo del dibujo. */
+.con-herramientas { --pie: 0rem; position: relative; }
+.con-herramientas:has(.leyenda) { --pie: 2.3rem; }
+.ampliado { aspect-ratio: 4 / 3; overflow: hidden; container-type: inline-size; isolation: isolate; }
+.herramientas { position: absolute; right: 0.6rem; bottom: calc(0.6rem + var(--pie)); z-index: 2; display: grid; gap: 0.2rem; padding: 0.3rem; border-radius: 0.8rem; background: var(--tinta); }
 .ampliado img { position: absolute; max-width: none; user-select: none; }
 .ampliado .etiqueta { position: absolute; z-index: 1; pointer-events: none; }
 .cuarto { position: absolute; pointer-events: none; }
 .cuarto > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .cuarto polygon { fill: none; stroke: var(--tinta); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .cuarto .suelo { fill: color-mix(in srgb, var(--luz) 35%, transparent); stroke: none; }
-.cuarto button { position: absolute; pointer-events: auto; padding: 0; border: 0; background: none; touch-action: none; }
+.cuarto button { position: absolute; z-index: 1; pointer-events: auto; padding: 0; border: 0; background: none; touch-action: none; }
 .cuarto .interior { inset: 0; cursor: move; }
 /* Zona táctil amplia; el punto visible queda fuera de la pared para no tapar puertas ni ventanas. */
 .tirador { width: 2.2rem; height: 2.2rem; }
@@ -46,8 +47,12 @@
 .junto.abajo-derecha { translate: var(--fuera) var(--fuera); }
 @media (max-width: 45rem) {
   /* En una franja propia: en un plano tan pequeño taparía los tiradores. */
-  .con-herramientas { padding-bottom: 3.6rem; }
-  .herramientas { right: 0; bottom: 0; grid-auto-flow: column; }
+  .con-herramientas { padding-bottom: 4.3rem; }
+  .herramientas { right: 0.5rem; bottom: 0.5rem; grid-auto-flow: column; }
   /* Encima, para no tapar el icono de al lado. */
   .herramientas .boton-icono::after { top: auto; right: 0; bottom: calc(100% + 0.6rem); translate: 0; }
+}
+@media (max-width: 22rem) {
+  /* Para que quepan junto a la leyenda. */
+  .herramientas .boton-icono { width: 2.2rem; padding-inline: 0.4rem; }
 }

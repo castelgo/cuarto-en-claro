@@ -1,0 +1,7 @@
+- [x] 1.1 Tarjetas del plano y de la configuración, de igual altura en escritorio
+- [x] 1.2 Encuadrar el plano según el hueco disponible
+- [x] 1.3 Comprobar contraste, scroll, pantallas grandes y móvil
+- [x] 1.4 Comprobar tipos, pruebas, compilación, specs y recorridos
+- [x] 2.1 Colores propios para ventanas y puertas
+- [x] 2.2 Leyenda al pie del dibujo, también en móvil
+- [x] 2.3 Repetir las comprobaciones
