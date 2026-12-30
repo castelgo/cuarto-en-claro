@@ -55,7 +55,7 @@ El vídeo de la portada es [Empty room with a window](https://coverr.co/videos/e
 Las specs de [OpenSpec](https://github.com/Fission-AI/OpenSpec) son la fuente de la verdad:
 
 - `openspec/specs`: lo que hace la app ahora.
-- `openspec/changes/mvp-plano-a-propuestas`: propuestas de diseño, aparcadas. Su código está en `aparcado/propuestas/`.
+- `openspec/changes`: los cambios en curso y, en `archive`, los ya aplicados.
 
 ## Estructura del código
 
