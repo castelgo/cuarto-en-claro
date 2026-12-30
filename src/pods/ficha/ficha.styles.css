@@ -1,20 +1,39 @@
-.casa .ficha { row-gap: 2rem; }
-.cabecera { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; row-gap: 1.2rem; }
-.ficha .cabecera h2 { grid-column: 1 / -1; margin: 0; font-size: clamp(2.6rem, 6.4vw, 5rem); line-height: 0.95; overflow-wrap: anywhere; }
+.casa main.ficha { grid-template: "cabecera" "plano" "datos" "volver" / minmax(0, 1fr); gap: 1.6rem 3rem; padding-block: 1.1rem 1.5rem; }
+.cabecera { grid-area: cabecera; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1.2rem; }
+.ficha .cabecera h2 { margin: 0; font-size: clamp(2rem, 3.4vw, 2.9rem); overflow-wrap: anywhere; }
 .ficha h2:focus { outline: 0; }
-.cabecera .suma { font-size: var(--texto-l); letter-spacing: -0.02em; }
-.alcance { font-size: var(--texto-s); color: var(--corteza); }
-.lateral .plano { position: relative; top: 0; }
+.cabecera .suma, .cabecera .dimensiones { font-size: var(--texto-l); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.cabecera .dimensiones { color: var(--corteza); }
+.lateral { grid-area: plano; }
+.lateral .nota { max-width: none; margin-top: 0.6rem; }
+.pestanas { grid-area: datos; }
+.ficha .final { grid-area: volver; justify-self: start; }
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-.ficha > section > * + * { margin-top: 2.4rem; }
-legend, .notas label { display: block; padding: 0; font-size: var(--texto-l); font-weight: 550; line-height: 1.2; letter-spacing: -0.02em; }
+.encargo > * + * { margin-top: 1.8rem; }
+.encargo legend, .notas label { display: block; padding: 0; font-size: 1.15rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+legend small { display: inline; margin-left: 0.4rem; font-weight: 400; letter-spacing: 0; }
 .ayuda { font-size: var(--texto-s); color: var(--corteza); }
-.usos { display: flex; flex-wrap: wrap; gap: 0.2rem 0.4rem; margin: 0.7rem 0 0 -0.6rem; }
-.estilos { margin-top: 0.8rem; border-top: 1px solid var(--tinta); }
-.notas textarea { display: block; width: 100%; margin: 0.8rem 0 0.3rem; padding: 0.7rem 0.8rem; border: 1px solid var(--borde); background: transparent; resize: vertical; }
+.usos, .estilos { margin: 0.6rem 0 0 -0.5rem; }
+/* Las mismas columnas para usos y estilos. */
+.encargo .usos, .estilos { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.8rem, 1fr)); gap: 0.15rem 0.3rem; }
+.descripcion { margin-top: 0.4rem; }
+.notas { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0.5rem 1rem; }
+.notas .ayuda { grid-area: 1 / 2; }
+.notas textarea { grid-column: 1 / -1; width: 100%; margin: 0; padding: 0.5rem 0.7rem; border: 1px solid var(--borde); background: transparent; font-size: 1rem; resize: vertical; }
 .notas textarea::placeholder { color: var(--corteza); }
 .notas textarea:focus { outline: 2px solid var(--tinta); outline-offset: -1px; }
-@media (max-width: 60rem) {
-  .cabecera { display: block; }
-  .cabecera .suma { margin: 0.8rem 0 0.3rem; }
+/* Dos columnas: el plano, grande, se queda a la vista. */
+@media (min-width: 60.01rem) {
+  .casa main.ficha { grid-template: "cabecera cabecera" auto "plano datos" 1fr / minmax(0, 1fr) clamp(23rem, 38vw, 33rem); }
+  .cabecera { padding-right: 13rem; }
+  .ficha .final { grid-area: 1 / 2; justify-self: end; align-self: start; padding-block: 0.6rem; }
+  .lateral { position: sticky; top: 1rem; }
+}
+/* Ventana baja, como la de un portátil pequeño. */
+@media (min-width: 60.01rem) and (max-height: 48rem) {
+  .casa main.ficha { row-gap: 1.1rem; padding-block: 0.8rem; }
+  .ficha .cabecera h2 { font-size: 2.3rem; }
+  .pestanas .pestanas-lista { margin-bottom: 0.9rem; }
+  .encargo > * + * { margin-top: 0.9rem; }
+  .ficha .opcion { padding-block: 0.15rem; }
 }

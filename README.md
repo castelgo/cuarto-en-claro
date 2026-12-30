@@ -35,10 +35,9 @@ Si no, o si a una estancia le faltan cotas:
 
 En la ficha, pulsa «Marcar en el plano» y ajusta el rectángulo a las paredes interiores. El ancho y el largo se calculan con los m² y son aproximados; también puedes escribirlos.
 
-- Si el plano no tiene cotas, empieza por una estancia rectangular. Si alguna tiene otra forma, indícalo y se medirá con la escala de las que ya hayas marcado.
-- Si una estancia es una L, elige «En L» y ajusta el entrante. Cuando las cotas y los m² bastan para deducirlo, ya aparece colocado. Solo admite un entrante.
+- Si el plano no tiene cotas, empieza por una estancia rectangular. Sirve de referencia para comprobar las demás.
+- Si las cotas, los muros y los m² indican que una estancia es una L, aparece ya con su entrante, que puedes ajustar. Solo admite un entrante.
 - Los muros y pilares con relleno oscuro o gris se reconocen en el dibujo y no se cubren. También sirven para completar una estancia cuando sus cotas no la cubren entera, o para deducirla si no tiene cotas y el resto del plano sí.
-- Las puertas y ventanas se arrastran por el borde o se colocan desde la lista.
 
 ## Tu trabajo
 

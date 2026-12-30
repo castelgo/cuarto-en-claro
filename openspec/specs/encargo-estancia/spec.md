@@ -7,7 +7,7 @@ Permite al usuario elegir la estancia que quiere diseñar y contar qué necesita
 ## Requirements
 
 ### Requirement: Ficha de la estancia
-El sistema SHALL mostrar en la ficha el nombre, la superficie y la zona del plano donde está rotulada la estancia elegida.
+El sistema SHALL mostrar en la ficha el nombre, la superficie, el ancho y el largo si se conocen, y la zona del plano donde está rotulada la estancia elegida.
 
 #### Scenario: Estancia señalada en el plano
 - **WHEN** se abre la ficha de una estancia detectada en el plano
@@ -24,6 +24,14 @@ El sistema SHALL mostrar en la ficha el nombre, la superficie y la zona del plan
 #### Scenario: Estancia añadida a mano
 - **WHEN** se abre la ficha de una estancia que no está señalada en el plano
 - **THEN** se ve el plano completo y se indica que no se conoce su posición
+
+#### Scenario: Medidas en la cabecera
+- **WHEN** el usuario corrige el ancho o el largo
+- **THEN** la cabecera, junto a los m², muestra el nuevo valor al momento
+
+#### Scenario: Nombre sobre el plano
+- **WHEN** se conoce la zona que ocupa la estancia
+- **THEN** su nombre aparece centrado en ella o, si tiene forma de L, en su parte más grande; si no se conoce, junto a su rótulo
 
 ### Requirement: Uso de la estancia
 El sistema SHALL proponer usos adecuados al tipo de estancia y permitir elegir ninguno, uno o varios.
@@ -50,6 +58,10 @@ El sistema SHALL ofrecer varios estilos de interiorismo, cada uno explicado con 
 #### Scenario: Sin preferencia
 - **WHEN** el usuario no sabe qué estilo quiere
 - **THEN** puede elegir «Aún no lo sé»
+
+#### Scenario: Saber cómo es un estilo
+- **WHEN** el usuario señala o elige un estilo
+- **THEN** lee su explicación debajo de la lista, sin que nada cambie de sitio
 
 ### Requirement: Notas
 El sistema SHALL permitir añadir un texto libre opcional de hasta 500 caracteres.
@@ -85,19 +97,12 @@ El sistema SHALL conservar por separado lo indicado para cada estancia en su nav
 El sistema SHALL permitir volver de la ficha al plano sin perder las correcciones de las estancias ni lo indicado.
 
 #### Scenario: Volver con la acción de la ficha
-- **WHEN** el usuario pulsa «Estancias» en la ruta de navegación o «Volver al plano» al final de la ficha
+- **WHEN** el usuario pulsa «Estancias» en la ruta de navegación o «Volver al plano» en la ficha
 - **THEN** ve el plano con el foco en el nombre de la estancia que estaba diseñando
 
 #### Scenario: Botón Atrás del navegador
 - **WHEN** el usuario pulsa Atrás en el navegador desde la ficha
 - **THEN** vuelve al plano en lugar de salir de la app
-
-### Requirement: Alcance visible
-Mientras la app no genere diseños, la ficha MUST indicarlo con claridad.
-
-#### Scenario: Qué ocurre con lo indicado
-- **WHEN** el usuario abre una ficha
-- **THEN** lee que la app recoge lo que quiere para la estancia y que todavía no genera el diseño
 
 ### Requirement: Acceso al diseño desde el plano
 El sistema SHALL abrir la ficha de una estancia al hacer clic en su nombre en el plano. En pantallas táctiles, el primer toque SHALL abrir su popup y el segundo, la ficha.
@@ -124,3 +129,33 @@ El sistema SHALL mostrar en el popup de cada estancia un resumen de lo que se ha
 #### Scenario: Estancia sin encargo
 - **WHEN** no se ha indicado nada para una estancia
 - **THEN** su popup no muestra ningún resumen
+
+### Requirement: Ficha a la vista
+En una pantalla de escritorio, la ficha SHALL mostrar a la vez el plano, grande, y un panel con lo que se quiere para la estancia o sus medidas, sin tener que desplazar la página para rellenarlo. Si el contenido no cabe, la página SHALL poder desplazarse y el plano SHALL seguir a la vista.
+
+#### Scenario: Pantalla de escritorio
+- **WHEN** se abre la ficha en una ventana de al menos 1366 × 650 píxeles
+- **THEN** el plano y el panel se ven enteros sin desplazar la página, también con el nombre más largo y la forma de L
+
+#### Scenario: Móvil
+- **WHEN** se abre la ficha en un móvil
+- **THEN** aparecen uno debajo de otro el plano, las pestañas con su contenido y «Volver al plano», sin desbordar a los lados
+
+### Requirement: Pestañas de la ficha
+La ficha SHALL repartir sus datos en dos pestañas, «Tu idea», con el uso, el estilo y las notas, y «Medidas», cuyo título SHALL llevar una señal si hay algo que revisar. Cambiar de pestaña MUST NOT perder nada de lo indicado.
+
+#### Scenario: Medidas conocidas
+- **WHEN** se abre la ficha de una estancia cuyas medidas cuadran
+- **THEN** se ve «Tu idea», y el ancho y el largo se leen en la cabecera
+
+#### Scenario: Medidas que faltan o no cuadran
+- **WHEN** se abre la ficha de una estancia sin medidas o con algún aviso en ellas
+- **THEN** se ve «Medidas»; si hay un aviso, su título lleva además una señal
+
+#### Scenario: Ajustar en el plano
+- **WHEN** el usuario empieza a ajustar la estancia en el plano
+- **THEN** se abre «Medidas», donde se ve cómo cambian
+
+#### Scenario: Teclado
+- **WHEN** el usuario lleva el foco a las pestañas y pulsa las flechas
+- **THEN** cambia de una a otra

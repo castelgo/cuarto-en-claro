@@ -1,5 +1,7 @@
-/* Cabe entero en la ventana, con sus botones. */
-.ampliado { overflow: hidden; container-type: inline-size; max-width: max(18rem, calc((100vh - 12rem) * var(--proporcion))); }
+/* Cabe entero en la ventana, debajo de la cabecera. */
+.con-herramientas { position: relative; max-width: max(18rem, calc((100vh - 15rem) * var(--proporcion))); }
+.ampliado { overflow: hidden; container-type: inline-size; isolation: isolate; }
+.herramientas { position: absolute; right: 0.6rem; bottom: 0.6rem; z-index: 2; display: grid; gap: 0.2rem; padding: 0.3rem; border-radius: 0.8rem; background: var(--tinta); }
 .ampliado img { position: absolute; max-width: none; user-select: none; }
 .ampliado .etiqueta { position: absolute; z-index: 1; pointer-events: none; }
 .cuarto { position: absolute; pointer-events: none; }
@@ -27,24 +29,8 @@
 /* Esquina interior de una estancia en L. */
 .tirador.arriba-izquierda, .tirador.abajo-derecha { cursor: nwse-resize; }
 .tirador.arriba-derecha, .tirador.abajo-izquierda { cursor: nesw-resize; }
-/* La puerta lleva el arco de apertura; la ventana, una línea doble. */
-.cuarto .hueco { z-index: 1; border: 1.5px solid var(--tinta); background: var(--cal); color: inherit; opacity: 1; }
-.editando .hueco { cursor: grab; }
-.hueco.senalado { background: var(--luz); }
-.hueco.arriba, .hueco.abajo { height: 0.6rem; }
-.hueco.izquierda, .hueco.derecha { width: 0.6rem; }
-.hueco.arriba { top: -0.35rem; }
-.hueco.abajo { bottom: -0.35rem; }
-.hueco.izquierda { left: -0.35rem; }
-.hueco.derecha { right: -0.35rem; }
-.hueco::before { content: ""; position: absolute; inset: -0.6rem; }
-.hueco::after { content: ""; position: absolute; pointer-events: none; }
-.ventana.arriba::after, .ventana.abajo::after { inset: calc(50% - 0.75px) 0 auto; border-top: 1.5px solid var(--tinta); }
-.ventana.izquierda::after, .ventana.derecha::after { inset: 0 auto 0 calc(50% - 0.75px); border-left: 1.5px solid var(--tinta); }
-.puerta::after { aspect-ratio: 1; border: 1.5px solid var(--tinta); }
-.puerta.arriba::after { top: 100%; left: 0; width: 100%; border-width: 0 1.5px 1.5px; border-right-width: 1.5px; border-radius: 0 0 100% 0; }
-.puerta.abajo::after { bottom: 100%; left: 0; width: 100%; border-width: 1.5px 1.5px 0; border-radius: 0 100% 0 0; }
-.puerta.izquierda::after { left: 100%; top: 0; height: 100%; border-width: 1.5px 1.5px 1.5px 0; border-radius: 0 0 100% 0; }
-.puerta.derecha::after { right: 100%; top: 0; height: 100%; border-width: 1.5px 0 1.5px 1.5px; border-radius: 0 0 0 100%; }
-.acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.6rem; margin-top: 0.8rem; }
-.acciones .boton:not(.claro) { padding: 0.5rem 1.2rem; }
+@media (max-width: 45rem) {
+  /* En una franja propia: en un plano tan pequeño taparía los tiradores. */
+  .con-herramientas { padding-bottom: 3.6rem; }
+  .herramientas { right: 0; bottom: 0; grid-auto-flow: column; }
+}
