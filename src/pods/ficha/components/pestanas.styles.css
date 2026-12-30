@@ -1,9 +1,0 @@
-.pestanas { container-type: inline-size; min-width: 0; }
-.pestanas-lista { display: flex; flex-wrap: wrap; gap: 0 2rem; margin-bottom: 1.6rem; border-bottom: 1px solid var(--tinta); }
-.pestana { position: relative; padding: 0.3rem 0 0.8rem; border: 0; background: none; font-size: 1.3rem; font-weight: 550; letter-spacing: -0.02em; color: var(--corteza); white-space: nowrap; }
-.pestana:hover, .pestana[aria-selected="true"] { color: var(--tinta); }
-.pestana::after { content: ""; position: absolute; inset: auto 0 -1px; height: 0.4rem; border: 1px solid transparent; transition: background 0.15s, border-color 0.15s; }
-.pestana:hover::after { border-color: var(--borde); }
-.pestana[aria-selected="true"]::after { border-color: var(--tinta); background: var(--luz); }
-.pestana .revisar { display: inline-block; width: 1.3rem; border-radius: 50%; background: var(--aviso); color: var(--cal); font-size: 0.85rem; font-weight: 700; line-height: 1.3rem; letter-spacing: 0; text-align: center; vertical-align: 0.1em; }
-.pestana-panel:focus-visible { outline-offset: 0.5rem; }

@@ -1,0 +1,11 @@
+.huecos { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.huecos * { vector-effect: non-scaling-stroke; }
+.huecos rect { fill: var(--cal); stroke: var(--tinta); stroke-width: 1.5; }
+.huecos .ventana rect { fill: var(--luz); }
+.huecos path { fill: none; stroke: var(--tinta); stroke-width: 1.5; }
+.huecos .barrido { fill: color-mix(in srgb, var(--cal) 65%, transparent); }
+.huecos .hoja { stroke-width: 3.5; }
+.huecos .corredera { stroke-width: 3; stroke-dasharray: 7 4; }
+/* La zona que se pulsa es algo mayor que el vano, que puede ser muy fino. */
+.plano .hueco { position: absolute; translate: -50% -50%; min-width: 1.8rem; min-height: 1.8rem; padding: 0; border: 0; border-radius: 0.4rem; background: none; }
+.plano .hueco:hover, .plano .hueco[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--tinta); }

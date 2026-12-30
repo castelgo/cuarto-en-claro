@@ -1,9 +1,8 @@
 import { entre, redondear } from "./numero.business";
 import type { Estancia } from "@/common-app/estancias";
 import { esquinasGrandes, medir, recortesDe } from "./medida.business";
-import { ESQUINAS, type Acotada, type Escala, type Esquina, type Hueco, type Lado, type Medidas, type Pared, type Recorte, type Rect, type Tamano } from "./medida.model";
+import { ESQUINAS, type Acotada, type Escala, type Esquina, type Lado, type Medidas, type Pared, type Recorte, type Rect, type Tamano } from "./medida.model";
 
-const LADOS: Lado[] = ["arriba", "derecha", "abajo", "izquierda"];
 const MIN_RECORTE = 0.02;
 const MAX_RECORTE = 0.98;
 
@@ -31,7 +30,6 @@ const ladosDe = (e: Esquina) => e.split("-") as ["arriba" | "abajo", "izquierda"
 /** La esquina a la que pertenece una pared, si no es un lado del rectángulo. */
 export const esquinaDe = (p: Pared): Esquina | null => ESQUINAS.find((e) => p === `${e}-h` || p === `${e}-v`) ?? null;
 export const horizontal = (p: Pared) => p === "arriba" || p === "abajo" || p.endsWith("-h");
-export const paredesDe = (recortes: Recorte[] = []): Pared[] => [...LADOS, ...recortes.flatMap(({ esquina: e }): Pared[] => [`${e}-h`, `${e}-v`])];
 
 /** Lado del rectángulo al que equivale una pared: el mismo o, en una esquina que falta, el paralelo que recorta. */
 export function ladoDe(p: Pared): Lado {
@@ -124,26 +122,11 @@ function limitar(r: Recorte, otras: Recorte[]): Recorte {
 }
 const limitarTodas = (recortes: Recorte[]) => recortes.reduce<Recorte[]>((l, r) => [...l, limitar(r, l)], []);
 
-/** Cambia las esquinas que faltan. Puertas y ventanas siguen en su pared; si desaparece, pasan a la que ocupe su sitio. */
-export function conRecortes(m: Medidas, recortes: Recorte[]): Medidas {
-  const huecos = m.huecos.map((h): Hueco => {
-    const antes = tramo(h.pared, m.recortes);
-    const punto = antes.inicio + h.centro * antes.largo;
-    let pared = paredesDe(recortes).includes(h.pared) ? h.pared : ladoDe(h.pared);
-    const lado = tramo(pared, recortes);
-    if (!esquinaDe(pared) && (punto < lado.inicio || punto > lado.inicio + lado.largo)) {
-      const extremo = horizontal(pared) ? (punto < lado.inicio ? "izquierda" : "derecha") : (punto < lado.inicio ? "arriba" : "abajo");
-      const nueva = recortes.find(({ esquina: e }) => ladosDe(e).includes(pared as never) && ladosDe(e).includes(extremo as never));
-      if (nueva && !m.recortes.some((r) => r.esquina === nueva.esquina)) pared = `${nueva.esquina}-${horizontal(pared) ? "h" : "v"}`;
-    }
-    const t = tramo(pared, recortes);
-    return { ...h, pared, centro: t.largo ? entre((punto - t.inicio) / t.largo, 0, 1) : 0.5 };
-  });
-  return {
-    ...m, recortes, huecos, irregular: m.irregular && !esquinasGrandes(recortes).length,
-    escritas: m.escritas && { ancho: m.escritas.ancho, largo: m.escritas.largo },
-  };
-}
+/** Cambia las esquinas que faltan. */
+const conRecortes = (m: Medidas, recortes: Recorte[]): Medidas => ({
+  ...m, recortes, irregular: m.irregular && !esquinasGrandes(recortes).length,
+  escritas: m.escritas && { ancho: m.escritas.ancho, largo: m.escritas.largo },
+});
 
 const poner = (recortes: Recorte[], r: Recorte): Recorte[] => {
   const nuevo = limitar(r, recortes.filter((o) => o.esquina !== r.esquina));
@@ -154,24 +137,7 @@ const poner = (recortes: Recorte[], r: Recorte): Recorte[] => {
 export const conRecorte = (m: Medidas, r: Recorte): Medidas => conRecortes(m, poner(m.recortes, r));
 export const sinRecorte = (m: Medidas, esquina: Esquina): Medidas => conRecortes(m, m.recortes.filter((r) => r.esquina !== esquina));
 
-/** Lleva una esquina que falta a otro rincón libre, en el mismo puesto de la lista. */
-export function cambiarEsquina(m: Medidas, de: Esquina, a: Esquina): Medidas {
-  const otras = m.recortes.filter((r) => r.esquina !== de);
-  if (otras.some((r) => r.esquina === a)) return m;
-  return conRecortes(m, m.recortes.map((r) => (r.esquina === de ? limitar({ ...r, esquina: a }, otras) : r)));
-}
-
 export const esquinasLibres = (recortes: Recorte[]): Esquina[] => ESQUINAS.filter((e) => !recortes.some((r) => r.esquina === e));
-
-/** El rincón libre más lejano del rótulo, que es donde más probable es que falte algo. */
-export function esquinaProbable({ posicion }: Estancia, { rect, recortes }: Medidas): Esquina | undefined {
-  const p = rect && posicion ? { x: (posicion.x - rect.x) / rect.ancho, y: (posicion.y - rect.y) / rect.alto } : { x: 1, y: 1 };
-  const lejos = (e: Esquina) => {
-    const [v, h] = ladosDe(e);
-    return Math.hypot(p.x - (h === "izquierda" ? 0 : 1), p.y - (v === "arriba" ? 0 : 1));
-  };
-  return esquinasLibres(recortes).sort((a, b) => lejos(b) - lejos(a))[0];
-}
 
 /** Recorta un rincón completo, con los m² que sobran si se conocen. */
 export function recortar(e: Estancia, m: Medidas, esquina: Esquina, referencia: Escala | null): Medidas {
@@ -193,14 +159,7 @@ export function conCotasNuevas(m: Medidas, cotas: Acotada | undefined): Medidas 
   if (!m.cotas) return { ...m, cotas };
   const nuevos = recortesDe(cotas);
   if (!nuevos.length || corregidas(m) || !m.rect) return { ...m, cotas };
-  // Si el rectángulo ha crecido, puertas y ventanas siguen en su sitio del plano.
-  const [a, b] = [m.rect, cotas.rect];
-  const huecos = m.huecos.map((h) => {
-    if (m.recortes.length) return h;
-    const centro = horizontal(h.pared) ? (a.x + h.centro * a.ancho - b.x) / b.ancho : (a.y + h.centro * a.alto - b.y) / b.alto;
-    return { ...h, centro };
-  });
-  return { ...conRecortes({ ...m, rect: b, huecos }, nuevos), cotas };
+  return { ...conRecortes({ ...m, rect: cotas.rect }, nuevos), cotas };
 }
 
 /** Mueve las paredes de una esquina que falta. El desplazamiento va en partes del rectángulo. */
@@ -245,17 +204,4 @@ export function escribirTamano(m: Medidas, t: Tamano | null, lado: "ancho" | "la
       return metros === undefined ? r : { ...r, [eje]: Math.min(metros / n, MAX_RECORTE) };
     })) : m.recortes,
   };
-}
-
-/** Escribe un lado de una esquina que falta. Si la escala depende de la superficie, cambia con él: se busca la parte que da esos metros. */
-export function escribirRecorte(e: Estancia, m: Medidas, referencia: Escala | null, esquina: Esquina, lado: "ancho" | "largo", metros: number): Medidas {
-  const eje = lado === "ancho" ? "ancho" : "alto";
-  let { recortes } = m;
-  for (let i = 0; i < 40; i++) {
-    const total = medir(e, { ...m, recortes }, referencia)?.[lado];
-    const actual = recortes.find((r) => r.esquina === esquina);
-    if (!total || !actual) return m;
-    recortes = poner(recortes, { ...actual, [eje]: metros / total });
-  }
-  return conRecortes(m, recortes);
 }

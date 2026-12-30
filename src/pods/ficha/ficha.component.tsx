@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { ESTILOS, MAX_NOTAS, usosPara, type Encargo } from "@/common-app/encargos";
 import { formatoM2, type Estancia } from "@/common-app/estancias";
-import { avisoDeMedidas, formatoTamano, medir, type Escala, type Medidas } from "@/common-app/medidas";
+import { formatoTamano, medir, type Escala, type Medidas } from "@/common-app/medidas";
 import type { Plano } from "@/common-app/planos";
-import { Marcador, Opcion, PanelMedidas, Pestanas } from "./components";
+import { Marcador, Opcion, PanelMedidas, type CambiosHueco } from "./components";
+import { useHistorial } from "./historial.hook";
 import "./ficha.styles.css";
 
-export function Ficha({ plano, estancia, encargo, onCambio, medidas, referencia, onMedidas, onVolver }: {
+export function Ficha({ plano, estancia, encargo, onCambio, medidas, referencia, onMedidas, onHueco, onVolver }: {
   plano: Plano;
   estancia: Estancia;
   encargo: Encargo;
@@ -14,6 +15,7 @@ export function Ficha({ plano, estancia, encargo, onCambio, medidas, referencia,
   medidas: Medidas;
   referencia: Escala | null;
   onMedidas: (m: Medidas) => void;
+  onHueco: (id: number, cambios: CambiosHueco) => void;
   onVolver: () => void;
 }) {
   const titulo = useRef<HTMLHeadingElement>(null);
@@ -23,15 +25,12 @@ export function Ficha({ plano, estancia, encargo, onCambio, medidas, referencia,
   const [editando, setEditando] = useState(false);
   const [mirado, setMirado] = useState<string | null>(null); // estilo bajo el ratón
   const tamano = medir(estancia, medidas, referencia);
-  const revisar = !!avisoDeMedidas(estancia, medidas, referencia);
-  const [pestana, setPestana] = useState<"idea" | "medidas">(!tamano || revisar ? "medidas" : "idea");
-  const comunes = { estancia, medidas, referencia, onCambio: onMedidas };
-
-  // Al ajustar en el plano, se ve cómo cambian las medidas.
-  function handleEditar(v: boolean) {
+  const historial = useHistorial(medidas, onMedidas, editando);
+  const comunes = { estancia, medidas, referencia, onCambio: historial.cambiar };
+  const handleEditar = (v: boolean) => {
     setEditando(v);
-    if (v) setPestana("medidas");
-  }
+    historial.olvidar();
+  };
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -83,18 +82,12 @@ export function Ficha({ plano, estancia, encargo, onCambio, medidas, referencia,
         {tamano && <p className="dimensiones">{formatoTamano(tamano)}</p>}
       </div>
       <div className="lateral">
-        <Marcador {...comunes} plano={plano} editando={editando} onEditar={handleEditar} />
+        <Marcador {...comunes} plano={plano} editando={editando} onEditar={handleEditar} onDeshacer={historial.deshacer} onRehacer={historial.rehacer} onHueco={onHueco} />
       </div>
-      <Pestanas
-        nombre="Datos de la estancia" activa={pestana} onCambio={setPestana}
-        pestanas={[
-          { id: "idea", nombre: "Tu idea", contenido: idea },
-          {
-            id: "medidas", nombre: "Medidas", revisar,
-            contenido: <PanelMedidas {...comunes} tamano={tamano} />,
-          },
-        ]}
-      />
+      <div className="panel">
+        <PanelMedidas {...comunes} tamano={tamano} />
+        {idea}
+      </div>
       <button type="button" className="boton final" onClick={onVolver}>Volver al plano</button>
     </main>
   );

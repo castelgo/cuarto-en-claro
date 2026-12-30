@@ -30,15 +30,24 @@
 .tirador.arriba-izquierda, .tirador.abajo-derecha { cursor: nwse-resize; }
 .tirador.arriba-derecha, .tirador.abajo-izquierda { cursor: nesw-resize; }
 /* «+» de un rincón completo: dentro de la estancia, para no confundirlo con los puntos de ajuste. */
-.cuarto .recortar { width: 1.6rem; height: 1.6rem; padding: 0.3rem; border-radius: 0.4rem; background: var(--tinta); color: var(--cal); touch-action: manipulation; }
+.cuarto .recortar { --aire: 0.9rem; width: 1.6rem; height: 1.6rem; padding: 0.3rem; border-radius: 0.4rem; background: var(--tinta); color: var(--cal); touch-action: manipulation; }
+.cuarto .recortar.cerca { --aire: 0.35rem; }
 .cuarto .recortar:hover { background: var(--luz); color: var(--tinta); }
-.recortar.arriba { top: 0.9rem; }
-.recortar.abajo { bottom: 0.9rem; }
-.recortar.izquierda { left: 0.9rem; }
-.recortar.derecha { right: 0.9rem; }
+.recortar.arriba { top: var(--aire); }
+.recortar.abajo { bottom: var(--aire); }
+.recortar.izquierda { left: var(--aire); }
+.recortar.derecha { right: var(--aire); }
 .recortar svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+/* «×» de una esquina recortada muy pequeña: junto a su vértice, hacia dentro de la estancia. */
+.recortar.junto { --dentro: 0.75rem; --fuera: calc(-100% - 0.75rem); }
+.junto.arriba-izquierda { translate: var(--dentro) var(--dentro); }
+.junto.arriba-derecha { translate: var(--fuera) var(--dentro); }
+.junto.abajo-izquierda { translate: var(--dentro) var(--fuera); }
+.junto.abajo-derecha { translate: var(--fuera) var(--fuera); }
 @media (max-width: 45rem) {
   /* En una franja propia: en un plano tan pequeño taparía los tiradores. */
   .con-herramientas { padding-bottom: 3.6rem; }
   .herramientas { right: 0; bottom: 0; grid-auto-flow: column; }
+  /* Encima, para no tapar el icono de al lado. */
+  .herramientas .boton-icono::after { top: auto; right: 0; bottom: calc(100% + 0.6rem); translate: 0; }
 }

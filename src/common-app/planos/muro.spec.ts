@@ -86,9 +86,8 @@ describe("ampliarConMuros", () => {
 
   it("actualiza lo guardado sin tocar lo que corrigió el usuario", () => {
     const nuevas = ampliarConMuros(a, 11.5, muros);
-    const puerta = { id: 1, tipo: "puerta" as const, pared: "abajo" as const, centro: 0.25, ancho: 0.8 };
-    const m = conCotasNuevas({ ...conCotas(a, 11.5), huecos: [puerta] }, nuevas);
-    expect([m.rect, m.recortes, m.huecos[0]!.pared]).toEqual([nuevas.rect, [nuevas.recorte], "abajo-izquierda-h"]);
+    const m = conCotasNuevas(conCotas(a, 11.5), nuevas);
+    expect([m.rect, m.recortes]).toEqual([nuevas.rect, [nuevas.recorte]]);
     const propias = { ...conCotas(a, 11.5), usaCotas: false, rect: r(0, 0, 50, 50) };
     expect(conCotasNuevas(propias, nuevas)).toEqual({ ...propias, cotas: nuevas });
   });

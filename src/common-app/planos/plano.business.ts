@@ -1,7 +1,9 @@
 import type { PDFPageProxy } from "pdfjs-dist";
 import { deducirSiglas, detectarEstancias, soltarCuadro, type Deteccion, type Estancia, type Texto } from "@/common-app/estancias";
-import { MARGEN_SUPERFICIE, type Acotada } from "@/common-app/medidas";
+import { estimarEscala, MARGEN_SUPERFICIE, type Acotada, type Rect } from "@/common-app/medidas";
 import { asignarCotas, escalarCotas, leerCotas, type Cotas, type Segmento } from "./cota.business";
+import { encuadrar } from "./encuadre.business";
+import { conservarCorregidos, detectarHuecos, detectarHuecosSinCotas, enGris } from "./hueco.business";
 import { crearLienzo } from "./lienzo.business";
 import { ajustarAMuros, ampliarConMuros, detectarMuros, formaPorMuros, rinconesMacizos } from "./muro.business";
 import { reconocer } from "./ocr.business";
@@ -35,13 +37,15 @@ function conCotasDe(plano: Leido, cotas: Cotas | null, lienzo: HTMLCanvasElement
   return conMuros({ ...plano, estancias, escalaCotas: cotas?.escala ?? null, acotadas: cotas ? asignarCotas(cotas, estancias) : {} }, lienzo);
 }
 
-/** Busca los muros en el dibujo y ajusta a ellos lo que las cotas dejan incompleto o impreciso. */
+/** Busca en el dibujo los muros, con sus puertas y ventanas, y ajusta a ellos lo que las cotas dejan incompleto o impreciso. */
 function conMuros(plano: Plano, lienzo: HTMLCanvasElement): Plano {
   const { width: w, height: h } = lienzo;
   const unidad = plano.ancho / w;
   const grosor = Math.max(4, Math.round(plano.escalaCotas ? GROSOR / (plano.escalaCotas * unidad) : w * GROSOR_SIN_ESCALA));
-  const muros = detectarMuros(lienzo.getContext("2d")!.getImageData(0, 0, w, h).data, w, h, grosor)
-    .map((r) => ({ x: r.x * unidad, y: r.y * unidad, ancho: r.ancho * unidad, alto: r.alto * unidad }));
+  const { data } = lienzo.getContext("2d")!.getImageData(0, 0, w, h);
+  const enPlano = (r: Rect): Rect => ({ x: r.x * unidad, y: r.y * unidad, ancho: r.ancho * unidad, alto: r.alto * unidad });
+  const enDibujo = detectarMuros(data, w, h, grosor);
+  const muros = enDibujo.map(enPlano);
   const { escalaCotas, estancias } = plano;
   const deMuros = (e: Estancia) => (escalaCotas && e.posicion && e.superficie
     ? formaPorMuros(e.posicion, e.superficie, escalaCotas, muros, estancias.flatMap((o) => (o.id !== e.id && o.posicion ? [o.posicion] : [])))
@@ -64,7 +68,14 @@ function conMuros(plano: Plano, lienzo: HTMLCanvasElement): Plano {
   }));
   const acotadas = Object.fromEntries(Object.entries({ ...conCotas, ...sinCotas }).map(([id, a]) =>
     [id, { ...a, macizos: rinconesMacizos(a, estancias.find((o) => o.id === Number(id))?.superficie ?? null, muros) }]));
-  return { ...plano, muros, acotadas, analisis: ANALISIS };
+  const completo = { ...plano, muros, acotadas, analisis: ANALISIS };
+  const escala = escalaCotas ?? estimarEscala(estancias);
+  if (!escala) return completo;
+  // Fuera de la vivienda, las letras del logotipo o un mapa de situación también parecen muros.
+  const v = encuadrar(completo);
+  const enVivienda = (r: Rect) => r.x >= v.x && r.y >= v.y && r.x + r.ancho <= v.x + v.ancho && r.y + r.alto <= v.y + v.alto;
+  const huecos = (escalaCotas ? detectarHuecos : detectarHuecosSinCotas)(enGris(data, w, h), enDibujo.filter((r) => enVivienda(enPlano(r))), escala * unidad).map((o) => ({ ...o, rect: enPlano(o.rect) }));
+  return { ...completo, huecos: conservarCorregidos(huecos, plano.huecos) };
 }
 
 /** Completa un plano guardado con un análisis de los muros anterior, o sin él. */
