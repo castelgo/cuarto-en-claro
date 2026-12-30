@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { ESTILOS, MAX_NOTAS, usosPara, type Encargo } from "@/common-app/encargos";
 import { formatoM2, type Estancia } from "@/common-app/estancias";
-import { medir, type Escala, type Medidas } from "@/common-app/medidas";
+import { avisoDeMedidas, formatoTamano, medir, type Escala, type Medidas } from "@/common-app/medidas";
 import type { Plano } from "@/common-app/planos";
-import { Marcador, Opcion, PanelMedidas } from "./components";
+import { Marcador, Opcion, PanelMedidas, Pestanas } from "./components";
 import "./ficha.styles.css";
 
 export function Ficha({ plano, estancia, encargo, onCambio, medidas, referencia, onMedidas, onVolver }: {
@@ -21,14 +21,16 @@ export function Ficha({ plano, estancia, encargo, onCambio, medidas, referencia,
   const [usos] = useState(() => [...new Set([...usosPara(estancia.nombre), ...encargo.usos])]);
 
   const [editando, setEditando] = useState(false);
-  const [senalado, setSenalado] = useState<number | null>(null);
+  const [mirado, setMirado] = useState<string | null>(null); // estilo bajo el ratón
   const tamano = medir(estancia, medidas, referencia);
-  const comunes = { estancia, medidas, tamano, referencia, senalado, onSenalar: setSenalado, onCambio: onMedidas };
+  const revisar = !!avisoDeMedidas(estancia, medidas, referencia);
+  const [pestana, setPestana] = useState<"idea" | "medidas">(!tamano || revisar ? "medidas" : "idea");
+  const comunes = { estancia, medidas, referencia, onCambio: onMedidas };
 
-  function handleAnadirHueco(m: Medidas) {
-    onMedidas(m);
-    setSenalado(m.huecos.at(-1)!.id);
-    if (m.rect) setEditando(true); // para poder arrastrarla a su sitio
+  // Al ajustar en el plano, se ve cómo cambian las medidas.
+  function handleEditar(v: boolean) {
+    setEditando(v);
+    if (v) setPestana("medidas");
   }
 
   useEffect(() => {
@@ -40,45 +42,60 @@ export function Ficha({ plano, estancia, encargo, onCambio, medidas, referencia,
     onCambio({ ...encargo, usos: usos.filter((u) => (u === uso) !== encargo.usos.includes(u)) });
   const lleno = encargo.notas.length >= MAX_NOTAS;
 
+  const idea = (
+    <div className="encargo">
+      <fieldset>
+        <legend>¿Para qué la usarás? <small>Puedes elegir varios</small></legend>
+        <div className="usos">
+          {usos.map((u) => <Opcion key={u} tipo="checkbox" nombre={u} elegida={encargo.usos.includes(u)} onCambio={() => handleUsoCambio(u)} />)}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>¿Qué estilo te gusta?</legend>
+        <div className="estilos">
+          {ESTILOS.map((e) => (
+            <Opcion
+              key={e.nombre} tipo="radio" {...e} elegida={encargo.estilo === e.nombre}
+              onCambio={() => onCambio({ ...encargo, estilo: e.nombre })} onSenalar={(v) => setMirado(v ? e.nombre : null)}
+            />
+          ))}
+        </div>
+        <p className="ayuda descripcion">{ESTILOS.find((e) => e.nombre === (mirado ?? encargo.estilo))?.descripcion ?? "Señala o elige uno para saber cómo es."}</p>
+      </fieldset>
+
+      <div className="notas">
+        <label htmlFor="notas">¿Algo más que debamos saber?</label>
+        <textarea
+          id="notas" rows={2} maxLength={MAX_NOTAS} aria-describedby="limite" placeholder="Tenemos dos gatos y queremos conservar la cómoda"
+          value={encargo.notas} onChange={(e) => onCambio({ ...encargo, notas: e.target.value })}
+        />
+        <p id="limite" className="ayuda">{encargo.notas.length} de {MAX_NOTAS}{lleno && ". Has llegado al límite."}</p>
+      </div>
+    </div>
+  );
+
   return (
     <main className="ficha">
       <div className="cabecera">
         <h2 id="t-ficha" ref={titulo} tabIndex={-1}>{estancia.nombre}</h2>
         <p className="suma"><strong>{formatoM2(estancia.superficie ?? 0)}</strong></p>
-        <p className="alcance">Cuenta qué quieres para esta estancia. La app lo recoge, pero todavía no genera el diseño. Se guarda solo en este navegador.</p>
+        {tamano && <p className="dimensiones">{formatoTamano(tamano)}</p>}
       </div>
       <div className="lateral">
-        <Marcador {...comunes} plano={plano} editando={editando} onEditar={setEditando} />
-        <PanelMedidas {...comunes} estancias={plano.estancias} onAnadir={handleAnadirHueco} />
+        <Marcador {...comunes} plano={plano} editando={editando} onEditar={handleEditar} />
       </div>
-      <section aria-labelledby="t-ficha">
-        <fieldset>
-          <legend>¿Para qué la usarás?</legend>
-          <p className="ayuda">Elige todos los que quieras.</p>
-          <div className="usos">
-            {usos.map((u) => <Opcion key={u} tipo="checkbox" nombre={u} elegida={encargo.usos.includes(u)} onCambio={() => handleUsoCambio(u)} />)}
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>¿Qué estilo te gusta?</legend>
-          <div className="estilos">
-            {ESTILOS.map((e) => (
-              <Opcion key={e.nombre} tipo="radio" {...e} elegida={encargo.estilo === e.nombre} onCambio={() => onCambio({ ...encargo, estilo: e.nombre })} />
-            ))}
-          </div>
-        </fieldset>
-
-        <div className="notas">
-          <label htmlFor="notas">¿Algo más que debamos saber?</label>
-          <textarea
-            id="notas" rows={4} maxLength={MAX_NOTAS} aria-describedby="limite" placeholder="Tenemos dos gatos y queremos conservar la cómoda"
-            value={encargo.notas} onChange={(e) => onCambio({ ...encargo, notas: e.target.value })}
-          />
-          <p id="limite" className="ayuda">{encargo.notas.length} de {MAX_NOTAS} caracteres{lleno && ". Has llegado al límite."}</p>
-        </div>
-        <button type="button" className="boton final" onClick={onVolver}>Volver al plano</button>
-      </section>
+      <Pestanas
+        nombre="Datos de la estancia" activa={pestana} onCambio={setPestana}
+        pestanas={[
+          { id: "idea", nombre: "Tu idea", contenido: idea },
+          {
+            id: "medidas", nombre: "Medidas", revisar,
+            contenido: <PanelMedidas {...comunes} tamano={tamano} />,
+          },
+        ]}
+      />
+      <button type="button" className="boton final" onClick={onVolver}>Volver al plano</button>
     </main>
   );
 }

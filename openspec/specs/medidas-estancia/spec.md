@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Permite conocer el ancho y el largo aproximados de cada estancia y dónde están sus puertas y ventanas, para saber qué cabe en ella.
+Permite conocer el ancho y el largo aproximados de cada estancia, para saber qué cabe en ella.
 
 ## Requirements
 
@@ -10,7 +10,7 @@ Permite conocer el ancho y el largo aproximados de cada estancia y dónde están
 El sistema SHALL permitir ajustar un rectángulo sobre el plano hasta que coincida con las paredes interiores de la estancia, con ratón, con el dedo o con el teclado.
 
 #### Scenario: Empezar a marcar
-- **WHEN** el usuario pulsa «Marcar en el plano» en la ficha de una estancia detectada
+- **WHEN** el usuario pulsa «Marcar en el plano», sobre el plano de la ficha, de una estancia detectada
 - **THEN** aparece un rectángulo alrededor de su rótulo, con lados y esquinas que se pueden mover
 
 #### Scenario: Ajustar con el teclado
@@ -49,10 +49,10 @@ El sistema SHALL calcular el ancho y el largo de una estancia marcada con la esc
 - **THEN** el ancho y el largo máximos se calculan con la superficie de la L, sin necesitar otra estancia marcada
 
 ### Requirement: Estancias que no son un rectángulo
-Cuando una estancia tiene otra forma, distinta del rectángulo y de la L, el sistema MUST calcular sus medidas máximas con la escala de las cotas o, si no las hay, con la de las estancias rectangulares ya marcadas, y no con su superficie.
+Cuando las cotas y la superficie indican que una estancia tiene otra forma, distinta del rectángulo y de la L, el sistema MUST calcular sus medidas máximas con la escala de las cotas o, si no las hay, con la de las estancias rectangulares ya marcadas, y no con su superficie.
 
 #### Scenario: Hay otras estancias marcadas
-- **WHEN** el usuario indica que el dormitorio 1 tiene otra forma y ya ha marcado una estancia rectangular
+- **WHEN** el dormitorio 1 tiene otra forma y ya se ha marcado una estancia rectangular
 - **THEN** la ficha muestra el ancho y el largo máximos según la escala de esa otra estancia
 
 #### Scenario: No hay ninguna marcada
@@ -64,7 +64,7 @@ El sistema SHALL comparar la escala que resulta de cada estancia rectangular o e
 
 #### Scenario: Estancia que no encaja
 - **WHEN** la escala de una estancia se aparta más de un 4 % de la escala de referencia
-- **THEN** la ficha pide revisar lo marcado o indicar otra forma, sin impedir continuar
+- **THEN** la ficha pide revisar lo marcado, sin impedir continuar
 
 #### Scenario: Primera estancia
 - **WHEN** el plano no tiene cotas legibles y solo se ha marcado una estancia
@@ -89,35 +89,12 @@ El sistema SHALL permitir escribir el ancho y el largo, con o sin rectángulo, y
 - **WHEN** el usuario escribe otro ancho en una estancia en L
 - **THEN** cambia el ancho máximo y el entrante conserva sus metros
 
-### Requirement: Puertas y ventanas
-El sistema SHALL permitir añadir puertas y ventanas a las paredes de una estancia con medidas, incluidas las del entrante si tiene forma de L, y cambiar su pared, su posición y su ancho, o quitarlas.
-
-#### Scenario: Añadir una puerta
-- **WHEN** el usuario pulsa «Añadir puerta»
-- **THEN** aparece una puerta de 0,80 m en una pared, en la lista y sobre el rectángulo si la estancia está marcada
-
-#### Scenario: Mover sobre el plano
-- **WHEN** el usuario arrastra una ventana por el borde del rectángulo
-- **THEN** la ventana sigue el borde, puede pasar a otra pared y la lista se actualiza
-
-#### Scenario: Sin rectángulo
-- **WHEN** la estancia solo tiene medidas escritas a mano
-- **THEN** el usuario coloca puertas y ventanas eligiendo en la lista la pared, según se ve en el plano, y la distancia a la esquina
-
-#### Scenario: No cabe
-- **WHEN** una puerta o ventana es más ancha que su pared o se solapa con otra
-- **THEN** la ficha indica cuál es y qué ocurre, sin quitarla
-
-#### Scenario: Pared del entrante
-- **WHEN** el usuario arrastra una puerta hasta una pared del entrante o la elige en la lista
-- **THEN** la puerta queda en esa pared y su distancia se mide desde el inicio de ella
-
 ### Requirement: Conservación de las medidas
-El sistema SHALL conservar por separado las medidas, puertas y ventanas de cada estancia en su navegador, sin enviarlas fuera del equipo del usuario.
+El sistema SHALL conservar por separado las medidas de cada estancia en su navegador, sin enviarlas fuera del equipo del usuario.
 
 #### Scenario: Volver a la ficha
 - **WHEN** el usuario mide una estancia, vuelve al plano y abre otra vez su ficha
-- **THEN** encuentra el rectángulo, las medidas, las puertas y las ventanas
+- **THEN** encuentra el rectángulo y las medidas
 
 #### Scenario: Plano nuevo o recarga
 - **WHEN** el usuario lee otro plano o recarga la página
@@ -179,26 +156,7 @@ El sistema SHALL proponer el ancho, el largo y el rectángulo de cada estancia q
 
 #### Scenario: Entrante dudoso
 - **WHEN** las cotas y la superficie no señalan una única posición para el entrante
-- **THEN** no se propone ninguno y el usuario puede elegir «En L» y colocarlo
-
-### Requirement: Forma de la estancia
-El sistema SHALL permitir indicar si una estancia es un rectángulo, tiene forma de L o tiene otra forma. Una estancia en L MUST mostrarse en el plano sin cubrir la esquina que no le pertenece.
-
-#### Scenario: Elegir la forma de L
-- **WHEN** el usuario elige «En L» en una estancia marcada como rectángulo
-- **THEN** el plano muestra la L con un entrante en una esquina, y la ficha permite cambiar de esquina
-
-#### Scenario: Ajustar el entrante
-- **WHEN** el usuario mueve los lados o la esquina del entrante con el ratón, el dedo o las flechas del teclado
-- **THEN** el contorno y las medidas del entrante se actualizan al momento, sin mover las paredes exteriores
-
-#### Scenario: Escribir el entrante
-- **WHEN** el usuario escribe el ancho o el largo del entrante
-- **THEN** se conserva ese valor y el plano, si la estancia está marcada, lo refleja
-
-#### Scenario: Volver al rectángulo
-- **WHEN** el usuario elige «Rectángulo» en una estancia en L
-- **THEN** desaparece el entrante, se conservan las medidas máximas y sus puertas y ventanas pasan a las paredes exteriores
+- **THEN** no se propone ninguno y la estancia queda con otra forma
 
 ### Requirement: Muros del dibujo
 El sistema SHALL reconocer en el dibujo los muros y pilares con relleno oscuro o gris medio, sin IA ni envío de datos. La estancia marcada MUST NOT cubrirlos, y el entrante propuesto por las cotas SHALL acabar en la cara del muro más cercano.
@@ -240,3 +198,33 @@ El sistema SHALL mostrar en el popup de cada estancia su ancho y su largo, si lo
 #### Scenario: Estancia sin medidas
 - **WHEN** una estancia no tiene medidas
 - **THEN** su popup no muestra ninguna y se puede seguir diseñando
+
+### Requirement: Herramientas sobre el plano
+La ficha SHALL ofrecer sobre el propio plano, como iconos, las acciones de ver el plano completo o acercarlo y de marcar o ajustar la estancia. Cada icono SHALL tener un nombre para lectores de pantalla y mostrarlo al señalarlo o al llegar a él con el teclado.
+
+#### Scenario: Zoom
+- **WHEN** el usuario pulsa el icono de la lupa
+- **THEN** la vista pasa de la estancia al plano completo o al revés, y los iconos no cambian de sitio
+
+#### Scenario: Ajuste en curso
+- **WHEN** el usuario pulsa el icono de ajustar
+- **THEN** aparecen los puntos de ajuste y el icono pasa a ser una marca sobre verde pistacho, «Listo», que termina el ajuste
+
+#### Scenario: Sitio fijo
+- **WHEN** se abre la ficha de cualquier estancia
+- **THEN** los iconos están en la esquina inferior derecha del plano, agrupados en una pastilla de color nogal que se distingue del dibujo, y no impiden mover ningún punto de ajuste; en móvil ocupan una franja propia bajo el dibujo
+
+#### Scenario: Sin zoom posible
+- **WHEN** la estancia no se puede ampliar porque ya se ve el plano completo
+- **THEN** no aparece la lupa
+
+### Requirement: Estancias en L
+Una estancia que el sistema deduce en forma de L MUST mostrarse en el plano sin cubrir la esquina que no le pertenece, y SHALL poder corregirse su entrante: la esquina, el ancho y el largo.
+
+#### Scenario: Mover el entrante
+- **WHEN** el usuario mueve los lados o la esquina del entrante con el ratón, el dedo o las flechas del teclado
+- **THEN** el contorno y las medidas del entrante se actualizan al momento, sin mover las paredes exteriores
+
+#### Scenario: Escribir sus medidas
+- **WHEN** el usuario escribe el ancho o el largo del entrante, o cambia la esquina que falta
+- **THEN** se conserva ese valor y el plano, si la estancia está marcada, lo refleja

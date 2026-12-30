@@ -38,7 +38,7 @@ El sistema SHALL usar el verde pistacho como único color de acento, para repres
 
 #### Scenario: Estancia marcada en el plano
 - **WHEN** el usuario marca una estancia con el rectángulo
-- **THEN** la zona marcada se ve en verde pistacho translúcido, con el dibujo del plano legible debajo, y las puertas y ventanas se distinguen por su forma y no solo por su color
+- **THEN** la zona marcada se ve en verde pistacho translúcido, con el dibujo del plano legible debajo
 
 ### Requirement: Logo
 La app SHALL identificarse con un logo vectorial: una habitación en planta con forma de C y su puerta abierta como un cuarto de círculo verde pistacho.
@@ -109,11 +109,11 @@ La interfaz SHALL separar y agrupar con líneas finas, espacio y tamaño de letr
 
 #### Scenario: Medidas en la ficha
 - **WHEN** el usuario ve las medidas de una estancia
-- **THEN** aparecen en filas de nombre y valor separadas por líneas, y los valores se pueden corregir ahí mismo
+- **THEN** cada valor lleva su nombre encima y una línea debajo, y se puede corregir ahí mismo
 
 #### Scenario: Acciones de distinta importancia
 - **WHEN** una pantalla ofrece una acción principal y otras secundarias
-- **THEN** la principal tiene fondo y las secundarias son texto subrayado
+- **THEN** la principal tiene fondo y las secundarias son texto subrayado o, si actúan sobre el plano, iconos claros agrupados en una pastilla nogal encima de él
 
 ### Requirement: Controles coherentes
 La interfaz SHALL usar los mismos controles en todas las pantallas, con el aspecto propio de la app y no el de la biblioteca con la que estén hechos. Cada control SHALL mostrar sus estados: normal, señalado, con foco, activo y desactivado.

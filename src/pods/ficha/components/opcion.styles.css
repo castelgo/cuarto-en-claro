@@ -1,11 +1,8 @@
-.opcion { position: relative; display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.45rem 0.6rem; border: 1px solid transparent; line-height: 1.35; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
-.estilos .opcion { padding-block: 0.65rem; border-bottom-color: var(--arena); font-weight: 600; }
+.opcion { position: relative; display: flex; align-items: flex-start; gap: 0.45rem; padding: 0.4rem 0.5rem; border: 1px solid transparent; font-size: 1rem; line-height: 1.35; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
 .opcion input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.opcion svg { flex: none; width: 1.15rem; height: 1.15rem; margin-top: 0.15rem; border: 1px solid var(--borde); fill: none; stroke: transparent; stroke-width: 2; }
+.opcion svg { flex: none; width: 1.05rem; height: 1.05rem; margin-top: 0.15rem; border: 1px solid var(--borde); fill: none; stroke: transparent; stroke-width: 2; }
 .opcion [type="radio"] + svg { border-radius: 50%; }
-.opcion small { font-weight: 400; }
 .opcion:hover { border-color: var(--borde); }
 .opcion:has(:checked) { background: var(--luz); border-color: var(--tinta); }
 .opcion:has(:checked) svg { border-color: var(--tinta); stroke: var(--tinta); }
-.opcion:has(:checked) small { color: var(--tinta); }
 .opcion:has(:focus-visible) { outline: 2px solid var(--foco); outline-offset: 2px; z-index: 1; }
