@@ -4,7 +4,7 @@ import type { Hueco, Pared, Recorte, Rect, Tamano } from "./medida.model";
 
 const ANCHO_INICIAL = { puerta: 0.8, ventana: 1.2 };
 const HOLGURA = 0.005;
-export const largoDePared = (p: Pared, t: Tamano) => (horizontal(p) ? t.ancho : t.largo) * tramo(p, t.recorte).largo;
+export const largoDePared = (p: Pared, t: Tamano) => (horizontal(p) ? t.ancho : t.largo) * tramo(p, t.recortes).largo;
 
 /** Distancia de la esquina izquierda o superior al hueco, sin que se salga de la pared. */
 export function distancia(h: Hueco, t: Tamano): number {
@@ -19,11 +19,11 @@ export function aDistancia(h: Hueco, metros: number, t: Tamano): Hueco {
 }
 
 /** Pared más cercana a un punto del plano y posición en ella. */
-export function enPared(r: Rect, x: number, y: number, recorte?: Recorte | null): { pared: Pared; centro: number } {
-  const opciones = paredesDe(recorte).map((pared) => {
-    const { inicio, largo, fondo } = tramo(pared, recorte);
+export function enPared(r: Rect, x: number, y: number, recortes?: Recorte[]): { pared: Pared; centro: number } {
+  const opciones = paredesDe(recortes).map((pared) => {
+    const { inicio, largo, fondo } = tramo(pared, recortes);
     const enX = horizontal(pared);
-    const lado = ladoDe(pared, recorte);
+    const lado = ladoDe(pared);
     const linea = lado === "arriba" || lado === "izquierda" ? fondo : 1 - fondo;
     const f = enX ? (x - r.x) / r.ancho : (y - r.y) / r.alto;
     const centro = largo ? entre((f - inicio) / largo, 0, 1) : 0.5;

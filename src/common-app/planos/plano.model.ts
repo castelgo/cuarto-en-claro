@@ -18,4 +18,4 @@ export interface Plano extends Deteccion {
 export const FORMATOS = "application/pdf,image/jpeg,image/png,image/webp";
 
 /** Al mejorar el análisis de los muros se aumenta, y los planos guardados se vuelven a completar. */
-export const ANALISIS = 3;
+export const ANALISIS = 4;

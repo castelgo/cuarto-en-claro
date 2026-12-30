@@ -3,7 +3,7 @@ import { deducirSiglas, detectarEstancias, soltarCuadro, type Deteccion, type Es
 import { MARGEN_SUPERFICIE, type Acotada } from "@/common-app/medidas";
 import { asignarCotas, escalarCotas, leerCotas, type Cotas, type Segmento } from "./cota.business";
 import { crearLienzo } from "./lienzo.business";
-import { ajustarAMuros, ampliarConMuros, detectarMuros, formaPorMuros } from "./muro.business";
+import { ajustarAMuros, ampliarConMuros, detectarMuros, formaPorMuros, rinconesMacizos } from "./muro.business";
 import { reconocer } from "./ocr.business";
 import { ANALISIS, FORMATOS, type Plano } from "./plano.model";
 
@@ -62,7 +62,8 @@ function conMuros(plano: Plano, lienzo: HTMLCanvasElement): Plano {
     const coincide = forma?.recorte && Math.abs(forma.tamano.ancho - a.tamano.ancho) < 0.1 && Math.abs(forma.tamano.largo - a.tamano.largo) < 0.1;
     return [id, coincide ? { ...a, recorte: forma.recorte, ampliada: true } : a];
   }));
-  const acotadas = { ...conCotas, ...sinCotas };
+  const acotadas = Object.fromEntries(Object.entries({ ...conCotas, ...sinCotas }).map(([id, a]) =>
+    [id, { ...a, macizos: rinconesMacizos(a, estancias.find((o) => o.id === Number(id))?.superficie ?? null, muros) }]));
   return { ...plano, muros, acotadas, analisis: ANALISIS };
 }
 

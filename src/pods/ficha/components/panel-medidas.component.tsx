@@ -1,8 +1,9 @@
 import {
-  avisoDeMedidas, conCotas, conRecorte, escribirEntrante, escribirTamano, ESQUINAS, formaDe, redondear, superficieDe,
-  type Escala, type Esquina, type Medidas, type Tamano,
+  avisoDeMedidas, cambiarEsquina, conCotas, corregidas, escribirRecorte, escribirTamano, esquinaProbable, ESQUINAS, formaDe, recortar, redondear, sinRecorte, superficieDe,
+  type Escala, type Esquina, type Medidas, type Recorte, type Tamano,
 } from "@/common-app/medidas";
 import { formatoM2, type Estancia } from "@/common-app/estancias";
+import { BotonIcono } from "./boton-icono.component";
 import "./panel-medidas.styles.css";
 
 const ESQUINA: Record<Esquina, string> = {
@@ -37,12 +38,18 @@ export function PanelMedidas({ estancia, medidas, tamano, referencia, onCambio }
   referencia: Escala | null;
   onCambio: (m: Medidas) => void;
 }) {
-  const { rect, recorte, escritas, huecos, cotas, usaCotas } = medidas;
+  const { rect, recortes, escritas, huecos, cotas, usaCotas } = medidas;
   const aviso = avisoDeMedidas(estancia, medidas, referencia);
   const maximo = formaDe(medidas) === "rectangulo" ? "" : " máximo";
   const valor = (lado: "ancho" | "largo") => (escritas ? escritas[lado] : (tamano?.[lado].toFixed(2) ?? null));
   const handleTamanoCambio = (lado: "ancho" | "largo", n: number | null) => onCambio(escribirTamano(medidas, tamano, lado, n));
-  const handleEntranteCambio = (lado: "ancho" | "largo", n: number | null) => onCambio(escribirEntrante(estancia, medidas, referencia, lado, n ?? 0));
+  const handleRecorteCambio = ({ esquina }: Recorte, lado: "ancho" | "largo", n: number | null) => onCambio(escribirRecorte(estancia, medidas, referencia, esquina, lado, n ?? 0));
+  const libre = esquinaProbable(estancia, medidas);
+  const cambiadas = corregidas(medidas);
+
+  const volver = cotas && (
+    <button type="button" className="enlace" onClick={() => onCambio({ ...conCotas(cotas, estancia.superficie), huecos })}>{cotas.deMuros ? "Volver a las del plano" : "Volver a las cotas"}</button>
+  );
 
   return (
     <div className="medidas">
@@ -51,25 +58,33 @@ export function PanelMedidas({ estancia, medidas, tamano, referencia, onCambio }
         <Metros nombre={`Largo${maximo}`} detalle="De arriba abajo" flecha="vertical" valor={valor("largo")} onCambio={(n) => handleTamanoCambio("largo", n)} />
       </div>
       {!rect && !tamano && <p className="ayuda">Marca la estancia en el plano para calcularlas, o escríbelas.</p>}
-      {tamano && !escritas && usaCotas && <p className="ayuda">{cotas?.deMuros ? "Según los muros y la escala del plano. Compruébalas." : cotas?.ampliada ? "Según las cotas y los muros del plano." : "Según las cotas del plano."}</p>}
+      {tamano && !escritas && usaCotas && <p className="ayuda">{cotas?.deMuros ? "Según los muros y la escala del plano. Compruébalas." : cotas?.ampliada ? "Según las cotas y los muros del plano." : "Según las cotas del plano."}{cambiadas && <> Has cambiado las esquinas. {volver}</>}</p>}
       {(escritas || (tamano && !usaCotas)) && (
         <p className="ayuda">
           {escritas ? "Escritas por ti." : "Aproximadas, calculadas con el plano."}{" "}
-          {cotas && <button type="button" className="enlace" onClick={() => onCambio({ ...conCotas(cotas, estancia.superficie), huecos })}>{cotas.deMuros ? "Volver a las del plano" : "Volver a las cotas"}</button>}
+          {volver}
           {escritas && rect && !cotas && <button type="button" className="enlace" onClick={() => onCambio({ ...medidas, escritas: null })}>Usar las del plano</button>}
         </p>
       )}
-      {recorte && (
-        <div className="tamano entrante" role="group" aria-label="Entrante">
-          <label className="metros esquina">
-            <span>Esquina que falta</span>
-            <select value={recorte.esquina} onChange={(e) => onCambio(conRecorte(medidas, { ...recorte, esquina: e.target.value as Esquina }))}>
-              {ESQUINAS.map((e) => <option key={e} value={e}>{ESQUINA[e]}</option>)}
-            </select>
-          </label>
-          {tamano && <Metros nombre="Ancho del entrante" valor={redondear(recorte.ancho * tamano.ancho) || null} onCambio={(n) => handleEntranteCambio("ancho", n)} />}
-          {tamano && <Metros nombre="Largo del entrante" valor={redondear(recorte.alto * tamano.largo) || null} onCambio={(n) => handleEntranteCambio("largo", n)} />}
-        </div>
+      {recortes.length > 0 && (
+        <ul className="recortes">
+          {recortes.map((r) => (
+            <li key={r.esquina} role="group" aria-label={`Esquina ${ESQUINA[r.esquina].toLowerCase()}`}>
+              <label className="metros esquina">
+                <span>Esquina que falta</span>
+                <select value={r.esquina} onChange={(e) => onCambio(cambiarEsquina(medidas, r.esquina, e.target.value as Esquina))}>
+                  {ESQUINAS.filter((e) => e === r.esquina || !recortes.some((o) => o.esquina === e)).map((e) => <option key={e} value={e}>{ESQUINA[e]}</option>)}
+                </select>
+              </label>
+              {tamano && <Metros nombre="Ancho" detalle="De la esquina que falta" valor={redondear(r.ancho * tamano.ancho) || null} onCambio={(n) => handleRecorteCambio(r, "ancho", n)} />}
+              {tamano && <Metros nombre="Largo" detalle="De la esquina que falta" valor={redondear(r.alto * tamano.largo) || null} onCambio={(n) => handleRecorteCambio(r, "largo", n)} />}
+              <BotonIcono icono="quitar" nombre="Quitar esta esquina" onClick={() => onCambio(sinRecorte(medidas, r.esquina))} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {libre && (rect || tamano) && (
+        <button type="button" className="enlace recortar-otra" onClick={() => onCambio(recortar(estancia, medidas, libre, referencia))}>{recortes.length ? "Recortar otra esquina" : "Recortar una esquina"}</button>
       )}
       {aviso === "escala" && <p className="aviso" role="status">No encaja con {referencia?.deCotas ? "los m² de la estancia" : "las otras estancias que has marcado"}. Revisa lo marcado.</p>}
       {aviso === "parcial" && <p className="aviso" role="status">Las cotas no cubren toda la estancia: dan {formatoM2(tamano!.ancho * tamano!.largo)} de {formatoM2(estancia.superficie ?? 0)}. Ajusta el rectángulo en el plano para incluir la parte que falta.</p>}

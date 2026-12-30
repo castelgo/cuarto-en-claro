@@ -1,22 +1,31 @@
 import type { Estancia } from "@/common-app/estancias";
-import { MARGEN_SUPERFICIE, SIN_MEDIDAS, type Acotada, type Escala, type Forma, type Medidas, type Recorte, type Rect, type Tamano } from "./medida.model";
+import { ESQUINA_GRANDE, MARGEN_SUPERFICIE, SIN_MEDIDAS, type Acotada, type Escala, type Forma, type Medidas, type Recorte, type Rect, type Tamano } from "./medida.model";
 
 const MARGEN_ESCALA = 0.04;
 const dosDecimales = (n: number) => n.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-export const formatoTamano = (t: Tamano) => `${dosDecimales(t.ancho)} × ${dosDecimales(t.largo)} m${t.recorte ? ", en L" : ""}`;
+
+/** Esquinas que faltan y son lo bastante grandes para cambiar la forma. */
+export const esquinasGrandes = (recortes: Recorte[] = []) => recortes.filter((r) => r.ancho * r.alto >= ESQUINA_GRANDE);
+
+export function formatoTamano(t: Tamano): string {
+  const grandes = esquinasGrandes(t.recortes).length;
+  return `${dosDecimales(t.ancho)} × ${dosDecimales(t.largo)} m${grandes > 1 ? `, con ${grandes} esquinas menos` : grandes ? ", en L" : ""}`;
+}
 
 /** Parte del rectángulo que ocupa la estancia. */
-const ocupado = (r: Recorte | null | undefined) => (r ? 1 - r.ancho * r.alto : 1);
+const ocupado = (recortes: Recorte[] = []) => recortes.reduce((s, r) => s - r.ancho * r.alto, 1);
 
-export const superficieDe = (t: Tamano) => t.ancho * t.largo * ocupado(t.recorte);
-export const formaDe = (m: Medidas): Forma => (m.recorte ? "l" : m.irregular ? "otra" : "rectangulo");
+export const superficieDe = (t: Tamano) => t.ancho * t.largo * ocupado(t.recortes);
+export const formaDe = (m: Medidas): Forma => (esquinasGrandes(m.recortes).length ? "recortada" : m.irregular ? "otra" : "rectangulo");
 
 /** Metros por unidad del plano, si la forma marcada contiene justo esa superficie. */
-const escala = (r: Rect, superficie: number, recorte?: Recorte | null) => Math.sqrt(superficie / (r.ancho * r.alto * ocupado(recorte)));
+const escala = (r: Rect, superficie: number, recortes?: Recorte[]) => Math.sqrt(superficie / (r.ancho * r.alto * ocupado(recortes)));
 
-/** Medidas de partida de una estancia acotada. Si las cotas dan más m² de los que tiene, no es un rectángulo: será una L si se ha podido deducir. */
+export const recortesDe = (a: Acotada): Recorte[] => [...(a.recorte ? [a.recorte] : []), ...(a.macizos ?? [])];
+
+/** Medidas de partida de una estancia acotada. Si las cotas dan más m² de los que tiene y no se sabe qué esquina le falta, es irregular. */
 export const conCotas = (cotas: Acotada, superficie: number | null): Medidas => ({
-  ...SIN_MEDIDAS, cotas, usaCotas: true, rect: cotas.rect, recorte: cotas.recorte ?? null,
+  ...SIN_MEDIDAS, cotas, usaCotas: true, rect: cotas.rect, recortes: recortesDe(cotas),
   irregular: !cotas.recorte && !!superficie && (cotas.tamano.ancho * cotas.tamano.largo) / superficie > 1 + MARGEN_SUPERFICIE,
 });
 
@@ -28,7 +37,7 @@ export function escalaDeReferencia(
   const escalas = estancias
     .flatMap((e) => {
       const m = medidas[e.id];
-      return e.id !== excepto && m?.rect && formaDe(m) === "rectangulo" && e.superficie ? [escala(m.rect, e.superficie)] : [];
+      return e.id !== excepto && m?.rect && formaDe(m) === "rectangulo" && e.superficie ? [escala(m.rect, e.superficie, m.recortes)] : [];
     })
     .sort((a, b) => a - b);
   const mitad = Math.floor(escalas.length / 2);
@@ -57,16 +66,16 @@ export function estimarEscala(estancias: Estancia[]): number | null {
 }
 
 export function medir({ superficie }: Estancia, m: Medidas, referencia: Escala | null): Tamano | null {
-  const { recorte } = m;
+  const { recortes } = m;
   if (m.escritas) {
     const { ancho, largo } = m.escritas;
-    return ancho && largo ? { ancho, largo, recorte } : null;
+    return ancho && largo ? { ancho, largo, recortes } : null;
   }
-  if (m.usaCotas && m.cotas) return { ...m.cotas.tamano, recorte };
+  if (m.usaCotas && m.cotas) return { ...m.cotas.tamano, recortes };
   if (!m.rect) return null;
-  const e = referencia && (m.irregular || referencia.deCotas) ? referencia.valor : superficie ? escala(m.rect, superficie, recorte) : null;
+  const e = referencia && (m.irregular || referencia.deCotas) ? referencia.valor : superficie ? escala(m.rect, superficie, recortes) : null;
   if (!e) return null;
-  return { ancho: m.rect.ancho * e, largo: m.rect.alto * e, recorte };
+  return { ancho: m.rect.ancho * e, largo: m.rect.alto * e, recortes };
 }
 
 /** «escala»: no encaja con las demás. «corta»: irregular sin otra con la que comparar. «superficie»: lo escrito no da los m². «parcial»: las cotas no llegan a los m². */
@@ -79,5 +88,5 @@ export function avisoDeMedidas(e: Estancia, m: Medidas, referencia: Escala | nul
   if (!m.rect) return null;
   if (m.usaCotas && m.cotas && (m.cotas.tamano.ancho * m.cotas.tamano.largo) / e.superficie < 1 - MARGEN_SUPERFICIE) return "parcial";
   if (m.irregular) return referencia ? null : "corta";
-  return referencia && Math.abs(escala(m.rect, e.superficie, m.recorte) / referencia.valor - 1) > MARGEN_ESCALA ? "escala" : null;
+  return referencia && Math.abs(escala(m.rect, e.superficie, m.recortes) / referencia.valor - 1) > MARGEN_ESCALA ? "escala" : null;
 }
