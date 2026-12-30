@@ -4,7 +4,7 @@
 .popup { position: relative; width: 17.5rem; padding: 1rem 1.1rem 0.9rem; border: 1px solid var(--tinta); border-radius: 0.875rem; background: var(--arena); color: var(--tinta); cursor: default; }
 .popup:focus { outline: 0; }
 /* El hueco hasta su ancla cuenta como popup, para no salir de él al cruzarlo con el ratón. */
-.popup::before { content: ""; position: absolute; inset: -0.5rem; z-index: -1; }
+.popup::before { content: ""; position: absolute; inset: -0.9rem; z-index: -1; }
 @media (max-width: 30rem) {
   .popup { width: calc(100vw - 2 * var(--margen)); }
 }

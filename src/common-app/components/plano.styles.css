@@ -1,11 +1,33 @@
 .plano { position: relative; background: var(--cal); }
 /* El blanco del dibujo toma el color de la página; los trazos no cambian. */
 .plano img { display: block; width: 100%; mix-blend-mode: multiply; }
-/* Nombre de una estancia. En el plano va justo encima de su rótulo original, para poder compararlos. */
-.etiqueta { width: max-content; min-width: min-content; padding: 0.3rem 0.55rem; border: 1.5px solid var(--tinta); background: var(--tinta); color: var(--cal); font-size: 1rem; font-weight: 600; line-height: 1.15; text-align: center; transition: background 0.15s, color 0.15s; }
-.plano .etiqueta { display: block; position: relative; max-width: max(4.5rem, var(--ancho, 9rem)); translate: calc(-50% + var(--dx, 0px)) calc(-100% - var(--rotulo, 0px) + var(--dy, 0px)); }
-.etiqueta.elegida { background: var(--luz); color: var(--tinta); }
+/* Nombre de una estancia. En el plano va centrado en ella o, si no se conoce su zona, justo encima de su rótulo original. */
+.etiqueta { width: max-content; min-width: min-content; padding: 0.3rem 0.55rem; border: 1.5px solid var(--tinta); border-radius: 0.5rem; background-color: var(--tinta); color: var(--cal); font-size: 1rem; font-weight: 600; line-height: 1.15; text-align: center; transition: background 0.2s, color 0.2s, box-shadow 0.2s; }
+/* Las que se pulsan llevan una flecha. */
+.etiqueta .final { white-space: nowrap; }
+.etiqueta svg { width: 0.85em; margin-left: 0.4em; vertical-align: -0.08em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* En reposo deja ver el dibujo que tiene detrás; el texto no pierde opacidad. */
+.plano .etiqueta { display: block; position: relative; background-color: color-mix(in srgb, var(--tinta) 75%, transparent); max-width: max(4.5rem, var(--ancho, 9rem)); translate: calc(-50% + var(--dx, 0px)) calc(var(--alza, -100%) - var(--rotulo, 0px) + var(--dy, 0px)); }
+.etiqueta.elegida { background-color: var(--luz); color: var(--tinta); }
+/* Las que se pulsan parecen una tecla: luz arriba, canto abajo y sombra corta. Al pulsarlas se hunden. */
+button.etiqueta {
+  --canto: color-mix(in srgb, var(--tinta) 60%, black); --alto: 4px; --aro: 0px;
+  background-image: linear-gradient(rgb(255 255 255 / 0.12), transparent 45%, rgb(0 0 0 / 0.1));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35), 0 var(--alto) 0 var(--canto),
+    0 0 0 var(--aro) var(--cal), 0 var(--alto) 0 var(--aro) var(--cal), 0 calc(var(--alto) + 3px) 7px rgb(0 0 0 / 0.3);
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.1s, transform 0.1s;
+}
+/* Al señalarlas, un aro claro las separa de su estancia iluminada, que es del mismo color. */
+button.etiqueta.elegida { --canto: color-mix(in srgb, var(--luz) 50%, var(--tinta)); --aro: 4px; }
+button.etiqueta:active { --alto: 1px; transform: translateY(3px); }
+button.etiqueta:focus-visible { outline-offset: 8px; }
+@media (hover: hover) {
+  button.etiqueta:hover { --canto: color-mix(in srgb, var(--luz) 50%, var(--tinta)); --aro: 4px; background-color: var(--luz); color: var(--tinta); }
+}
 @media (max-width: 30rem) {
-  .plano .etiqueta { padding: 0.15rem 0.3rem; font-size: 0.75rem; }
+  .plano .etiqueta { padding: 0.15rem 0.3rem; border-radius: 0.35rem; font-size: 0.75rem; }
+  button.etiqueta { --alto: 3px; }
+  button.etiqueta:active { transform: translateY(2px); }
   .plano button.etiqueta::after { content: ""; position: absolute; inset: -0.45rem -0.2rem; }
 }

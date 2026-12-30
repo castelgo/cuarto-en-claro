@@ -5,7 +5,6 @@ const ABRIR = 100;
 const CERRAR = 200; // da tiempo a pasar de la etiqueta al popup
 
 const zona = (id: number | null) => (id === null ? null : document.querySelector<HTMLElement>(`.estancia[data-id="${id}"]`));
-const confirmando = () => document.querySelector(".modal") !== null;
 const escribiendo = (id: number | null) => {
   const e = document.activeElement;
   return e instanceof HTMLInputElement && !!zona(id)?.contains(e);
@@ -38,18 +37,18 @@ export function usePopup() {
     /** El ratón entra en la etiqueta o en el popup. */
     entrar: (id: number) => {
       clearTimeout(espera.current);
-      if (id !== abierto) espera.current = setTimeout(() => { if (!escribiendo(abierto) && !confirmando()) setAbierto(id); }, ABRIR);
+      if (id !== abierto) espera.current = setTimeout(() => { if (!escribiendo(abierto)) setAbierto(id); }, ABRIR);
     },
-    /** El ratón sale: se queda abierto si se está escribiendo o confirmando algo. */
+    /** El ratón sale: se queda abierto si se está escribiendo. */
     salir: () => {
       clearTimeout(espera.current);
-      espera.current = setTimeout(() => { if (!escribiendo(abierto) && !confirmando()) setAbierto(null); }, CERRAR);
+      espera.current = setTimeout(() => { if (!escribiendo(abierto)) setAbierto(null); }, CERRAR);
     },
     /** El foco llega a la etiqueta. */
     enfocar: (id: number) => { if (!callado.current) abrir(id); },
     /** El foco pasa a otro elemento. */
     desenfocar: (id: number, destino: EventTarget | null) => {
-      if (destino instanceof Element && !zona(id)?.contains(destino) && !destino.closest(".modal")) setAbierto((a) => (a === id ? null : a));
+      if (destino instanceof Element && !zona(id)?.contains(destino)) setAbierto((a) => (a === id ? null : a));
     },
   };
 }

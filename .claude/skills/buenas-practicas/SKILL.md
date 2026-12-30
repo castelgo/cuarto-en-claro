@@ -64,7 +64,8 @@ Excepciones a la guía:
   - `--borde`: borde de campos y casillas. `--arena`: fondo de los popups, líneas suaves y texto secundario sobre `--tinta`.
   - `--luz` (pistacho): solo lo activo y la luz. Sobre fondo claro va siempre con texto o borde `--tinta`.
   - `--texto-s`, `--texto-m` y `--texto-l`; los títulos tienen su propio tamaño fluido.
-- Se separa con líneas y espacio: esquinas rectas salvo en popups, modales y botones con fondo, sin sombras ni tarjetas. Solo lo que flota (popups y modales) lleva fondo y borde propios. Los círculos son solo para puntos de ajuste y opciones excluyentes.
+- Se separa con líneas y espacio: esquinas rectas salvo en popups, modales, botones con fondo y nombres del plano, sin sombras ni tarjetas. Solo lo que flota (popups y modales) lleva fondo y borde propios. Los círculos son solo para puntos de ajuste y opciones excluyentes.
+- Un nombre sobre el plano que se pulsa es un `button.etiqueta` con su flecha y relieve de tecla, el único relieve de la app, y se destaca al señalarlo; si no lleva a ningún sitio, es un `span.etiqueta`.
 - Una acción principal lleva `.boton`; las secundarias, `.boton claro` o `.enlace` (texto subrayado).
 - Contraste mínimo: 4,5:1 en textos y 3:1 en controles y foco. Un fondo oscuro cambia `--foco` a `--luz`.
 - Toda animación respeta «reducir movimiento», y su estado sin animar es el final. Si dura más de 5 segundos, se puede pausar.

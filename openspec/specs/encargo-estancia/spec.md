@@ -100,14 +100,14 @@ Mientras la app no genere diseños, la ficha MUST indicarlo con claridad.
 - **THEN** lee que la app recoge lo que quiere para la estancia y que todavía no genera el diseño
 
 ### Requirement: Acceso al diseño desde el plano
-El sistema SHALL abrir la ficha de una estancia al hacer clic en su nombre en el plano, y ofrecer además la acción «Diseñar» en su popup.
+El sistema SHALL abrir la ficha de una estancia al hacer clic en su nombre en el plano. En pantallas táctiles, el primer toque SHALL abrir su popup y el segundo, la ficha.
 
 #### Scenario: Clic en el nombre
 - **WHEN** el usuario hace clic con el ratón en «Dormitorio 1», o pulsa Intro con el foco en él
 - **THEN** se abre la ficha de «Dormitorio 1»
 
 #### Scenario: Pantalla táctil
-- **WHEN** el usuario toca «Dormitorio 1» y después «Diseñar» en su popup
+- **WHEN** el usuario toca «Dormitorio 1» y, con su popup abierto, vuelve a tocar el nombre
 - **THEN** se abre la ficha de «Dormitorio 1»
 
 #### Scenario: Faltan datos

@@ -22,7 +22,7 @@ El sistema SHALL permitir ajustar un rectángulo sobre el plano hasta que coinci
 - **THEN** el usuario puede alejar la vista hasta ver el plano completo y seguir ajustando
 
 #### Scenario: Estancia sin posición
-- **WHEN** la estancia se añadió a mano y no está señalada en el plano
+- **WHEN** la estancia no está señalada en el plano
 - **THEN** el rectángulo aparece en el centro del plano y se puede llevar a su sitio
 
 ### Requirement: Cálculo de ancho y largo

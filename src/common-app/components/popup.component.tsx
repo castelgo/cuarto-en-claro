@@ -22,8 +22,7 @@ export function Popup({ ancla, dentroDe, nombre, onCerrar, children }: {
   function handleCambio(abierto: boolean, { reason, event, cancel }: Popover.Root.ChangeEventDetails) {
     if (abierto) return;
     const destino = event.target instanceof Element ? event.target : null;
-    // Un modal abierto desde el popup tampoco es «fuera».
-    if (ancla.current?.contains(destino) || destino?.closest(".modal") || (reason === "escape-key" && document.querySelector(".modal"))) return cancel();
+    if (ancla.current?.contains(destino)) return cancel();
     if (reason === "escape-key") onCerrar("escape");
     else if (reason === "outside-press") onCerrar("fuera");
     else cancel();
@@ -32,7 +31,7 @@ export function Popup({ ancla, dentroDe, nombre, onCerrar, children }: {
   return (
     <Popover.Root open onOpenChange={handleCambio}>
       <Popover.Portal container={dentroDe}>
-        <Popover.Positioner className="popup-posicion" anchor={ancla} sideOffset={6} collisionPadding={20} collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}>
+        <Popover.Positioner className="popup-posicion" anchor={ancla} sideOffset={12} collisionPadding={20} collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}>
           <Popover.Popup className="popup" aria-label={nombre} initialFocus={false} finalFocus={false}>{children}</Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>

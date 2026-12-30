@@ -1,7 +1,7 @@
 /** Caja en píxeles, desde la esquina superior izquierda. */
 interface Caja { x: number; y: number; ancho: number; alto: number }
 
-const SEPARACION = 3; // entre etiquetas
+const SEPARACION = 7; // entre etiquetas, con sitio para su canto
 const entre = (n: number, min: number, max: number) => Math.max(min, Math.min(n, max));
 
 /** Etiqueta con los límites laterales de su estancia, si se conocen. */
@@ -9,7 +9,7 @@ export interface CajaEtiqueta extends Caja { desde?: number; hasta?: number }
 
 /**
  * Lo que hay que mover cada etiqueta para que quede dentro de su estancia y del plano, y no pise a otra.
- * Sube la que estorba, porque debajo tiene su rótulo original.
+ * Sube la que estorba, porque debajo suele tener su rótulo original.
  */
 export function separar(cajas: CajaEtiqueta[], ancho: number): { dx: number; dy: number }[] {
   const puestas: Caja[] = [];

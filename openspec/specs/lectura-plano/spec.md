@@ -77,7 +77,7 @@ El sistema SHALL detectar las estancias rotuladas con su superficie y señalar c
 
 #### Scenario: Sin estancias
 - **WHEN** no se reconoce ninguna estancia
-- **THEN** el sistema lo explica y permite añadirlas a mano
+- **THEN** el sistema lo explica y propone probar con otro archivo
 
 ### Requirement: Exclusión de totales
 El sistema MUST distinguir las superficies totales y los cuadros resumen de las estancias.
@@ -105,21 +105,6 @@ El sistema SHALL sumar por separado las estancias interiores y las exteriores, y
 - **WHEN** el plano no declara superficie útil
 - **THEN** se muestra la suma sin ningún contraste
 
-### Requirement: Corrección manual
-El sistema SHALL permitir cambiar el nombre y la superficie de cada estancia, quitarla y añadir otras.
-
-#### Scenario: Superficie corregida
-- **WHEN** el usuario cambia la superficie de una estancia
-- **THEN** la suma y su contraste se actualizan
-
-#### Scenario: Estancia añadida
-- **WHEN** el usuario añade una estancia
-- **THEN** aparece bajo «Sin situar en el plano», con su popup abierto y el nombre listo para escribir, y cuenta como interior
-
-#### Scenario: Estancia quitada
-- **WHEN** el usuario pulsa «Quitar» en el popup y lo confirma
-- **THEN** la estancia desaparece del plano y de la suma
-
 ### Requirement: Uso accesible
 El sistema SHALL poder usarse solo con teclado y en pantallas de móvil, y MUST respetar la preferencia de reducir el movimiento.
 
@@ -128,11 +113,15 @@ El sistema SHALL poder usarse solo con teclado y en pantallas de móvil, y MUST 
 - **THEN** la app no muestra animaciones
 
 ### Requirement: Nombres sobre el plano
-El sistema SHALL mostrar cada estancia en el plano con su nombre, junto a su rótulo y sin tapar los de otras estancias. Las que no tienen posición SHALL aparecer aparte, junto al plano, y funcionar igual.
+El sistema SHALL mostrar cada estancia en el plano con su nombre, centrado en ella y sin tapar los de otras. Si no conoce su zona, lo muestra junto a su rótulo. Las que no tienen posición SHALL aparecer aparte, junto al plano, y funcionar igual.
 
 #### Scenario: Plano leído
 - **WHEN** se detectan las estancias de un plano
 - **THEN** cada una se identifica por su nombre, sin números, y todos se leen sin solaparse
+
+#### Scenario: Estancia en L
+- **WHEN** la estancia tiene forma de L
+- **THEN** su nombre va en el centro de su parte más grande, siempre dentro de ella
 
 #### Scenario: Nombre largo en una estancia pequeña
 - **WHEN** el nombre no cabe en una línea en el espacio de su estancia
@@ -143,19 +132,19 @@ El sistema SHALL mostrar cada estancia en el plano con su nombre, junto a su ró
 - **THEN** se muestra «Sin nombre» y se puede abrir para ponérselo
 
 #### Scenario: Estancia sin posición
-- **WHEN** hay estancias añadidas a mano o leídas solo del cuadro de superficies
+- **WHEN** hay estancias leídas solo del cuadro de superficies
 - **THEN** sus nombres aparecen junto al plano, bajo «Sin situar en el plano»
 
 ### Requirement: Datos de la estancia en un popup
-El sistema SHALL mostrar los datos de una estancia en un popup al señalar su nombre: nombre y superficie, que se pueden corregir, rótulo original, medidas y lo indicado para su diseño. SHALL haber un solo popup abierto como máximo, siempre entero dentro de la ventana.
+El sistema SHALL mostrar los datos de una estancia en un popup al señalar su nombre: nombre y superficie, que se pueden corregir, medidas y lo indicado para su diseño. El popup no lleva botones de acción. SHALL haber un solo popup abierto como máximo, siempre entero dentro de la ventana.
 
 #### Scenario: Pasar el ratón
 - **WHEN** el usuario pone el ratón sobre «Salón-comedor-cocina»
-- **THEN** ve 23,00 m², «En el plano: EMC» y «4,39 × 6,20 m, en L», y el nombre se destaca sin moverse ni cambiar de tamaño
+- **THEN** ve 23,00 m² y «4,39 × 6,20 m, en L», y el nombre se destaca sin moverse ni cambiar de tamaño
 
 #### Scenario: Entrar en el popup
 - **WHEN** el usuario lleva el ratón del nombre al popup
-- **THEN** el popup sigue abierto y se pueden usar sus campos y botones
+- **THEN** el popup sigue abierto y se pueden usar sus campos
 
 #### Scenario: Corregir un dato
 - **WHEN** el usuario está escribiendo en un campo del popup y el ratón sale de él
@@ -163,7 +152,7 @@ El sistema SHALL mostrar los datos de una estancia en un popup al señalar su no
 
 #### Scenario: Pantalla táctil
 - **WHEN** el usuario toca un nombre
-- **THEN** se abre su popup, con la acción «Diseñar», y se cierra al tocar fuera
+- **THEN** se abre su popup, que indica que al tocar de nuevo el nombre se va al diseño, y se cierra al tocar fuera
 
 #### Scenario: Teclado
 - **WHEN** el foco llega a un nombre
@@ -183,3 +172,25 @@ La página de estancias SHALL mostrar el plano tan grande como permita la ventan
 #### Scenario: Vivienda no reconocida
 - **WHEN** no se reconocen los muros
 - **THEN** se muestra la hoja completa
+
+### Requirement: Corregir los datos leídos
+El sistema SHALL permitir cambiar el nombre y la superficie de cada estancia leída del plano. No ofrece añadir ni quitar estancias.
+
+#### Scenario: Superficie corregida
+- **WHEN** el usuario cambia la superficie de una estancia
+- **THEN** la suma y su contraste se actualizan
+
+### Requirement: Estancia iluminada
+Al señalar el nombre de una estancia, el sistema SHALL iluminar su zona en el plano si la conoce, con su forma y sin tapar el dibujo.
+
+#### Scenario: Estancia con zona conocida
+- **WHEN** el usuario señala «Dormitorio 2» con el ratón, el foco o el dedo
+- **THEN** su habitación se colorea en el plano, y deja de estarlo al cerrarse su popup
+
+#### Scenario: Estancia en L
+- **WHEN** el usuario señala una estancia en L
+- **THEN** se ilumina la L, sin la esquina que no le pertenece
+
+#### Scenario: Zona desconocida
+- **WHEN** no se conoce la zona de la estancia o no está situada en el plano
+- **THEN** solo se destaca su nombre
