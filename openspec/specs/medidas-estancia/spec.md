@@ -218,41 +218,6 @@ La ficha SHALL ofrecer sobre el propio plano, como iconos, las acciones de ver e
 - **WHEN** la estancia no se puede ampliar porque ya se ve el plano completo
 - **THEN** no aparece la lupa
 
-### Requirement: Esquinas que faltan
-Una estancia SHALL poder tener hasta cuatro esquinas que faltan, una por rincón. El plano MUST mostrarla sin cubrir ninguna, y su superficie SHALL calcularse sin ellas. El usuario SHALL poder añadirlas, corregir su ancho y su largo, cambiarlas de rincón y quitarlas.
-
-#### Scenario: Mover en el plano
-- **WHEN** el usuario mueve los lados o el vértice de una esquina que falta con el ratón, el dedo o las flechas del teclado
-- **THEN** el contorno y sus medidas se actualizan al momento, sin mover las paredes exteriores ni las demás esquinas
-
-#### Scenario: Esquina muy pequeña
-- **WHEN** en pantalla no caben los puntos de los dos lados de una esquina
-- **THEN** solo se muestra el del vértice, que ajusta ambos lados
-
-#### Scenario: Escribir sus medidas
-- **WHEN** el usuario escribe el ancho o el largo de una de las esquinas
-- **THEN** se conserva ese valor y el plano, si la estancia está marcada, lo refleja
-
-#### Scenario: Recortar un rincón
-- **WHEN** el usuario pulsa el «+» de un rincón completo, o «Recortar otra esquina» en «Medidas»
-- **THEN** aparece una esquina que falta en ese rincón, o en uno libre, lista para ajustarla
-
-#### Scenario: Quitar una esquina
-- **WHEN** el usuario quita una esquina de la lista
-- **THEN** ese rincón vuelve a formar parte de la estancia y las demás esquinas no cambian
-
-#### Scenario: Esquinas que se encuentran
-- **WHEN** el usuario agranda una esquina hasta llegar a otra
-- **THEN** se detiene antes de pisarla
-
-#### Scenario: Volver a lo propuesto
-- **WHEN** el usuario ha cambiado las esquinas de una estancia medida con el plano
-- **THEN** «Medidas» lo indica y permite volver a las propuestas
-
-#### Scenario: Cuatro rincones recortados
-- **WHEN** ya falta una esquina en cada rincón
-- **THEN** no se ofrece recortar más
-
 ### Requirement: Rincones macizos detectados
 El sistema SHALL reconocer como esquina que falta cada pilar o bloque macizo que ocupe un rincón de una estancia con su zona conocida y mida al menos 10 cm por lado. MUST NOT añadirlo si la superficie resultante se aparta más de un 5 % de la del plano.
 
@@ -278,3 +243,34 @@ Junto al ancho y al largo, el sistema SHALL indicar «en L» solo si falta una �
 #### Scenario: Paso y pilar
 - **WHEN** al dormitorio 1 le faltan una esquina grande y un pilar pequeño
 - **THEN** se muestra «en L»
+
+### Requirement: Esquinas que faltan en el plano
+Una estancia SHALL poder tener hasta cuatro esquinas que faltan, una por rincón. El plano MUST mostrarla sin cubrir ninguna, y su superficie SHALL calcularse sin ellas. Al ajustar la estancia en el plano, el usuario SHALL poder añadirlas, moverlas y quitarlas. «Medidas» MUST NOT repetir esos controles.
+
+#### Scenario: Mover en el plano
+- **WHEN** el usuario mueve los lados o el vértice de una esquina que falta con el ratón, el dedo o las flechas del teclado
+- **THEN** el contorno y sus medidas se actualizan al momento, sin mover las paredes exteriores ni las demás esquinas
+
+#### Scenario: Esquina muy pequeña
+- **WHEN** en pantalla no caben los puntos de los dos lados de una esquina
+- **THEN** solo se muestra el del vértice, que ajusta ambos lados
+
+#### Scenario: Recortar un rincón
+- **WHEN** el usuario pulsa el «+» de un rincón completo
+- **THEN** aparece una esquina que falta en ese rincón, lista para ajustarla
+
+#### Scenario: Quitar una esquina
+- **WHEN** el usuario pulsa la «×» que hay junto a una esquina recortada
+- **THEN** ese rincón vuelve a formar parte de la estancia y las demás esquinas no cambian
+
+#### Scenario: Esquinas que se encuentran
+- **WHEN** el usuario agranda una esquina hasta llegar a otra
+- **THEN** se detiene antes de pisarla
+
+#### Scenario: Volver a lo propuesto
+- **WHEN** el usuario ha cambiado las esquinas de una estancia medida con el plano
+- **THEN** «Medidas» lo indica y permite volver a las propuestas
+
+#### Scenario: Cuatro rincones recortados
+- **WHEN** ya falta una esquina en cada rincón
+- **THEN** no se ofrece recortar más

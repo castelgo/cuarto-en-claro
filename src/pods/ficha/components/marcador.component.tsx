@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import type { Estancia } from "@/common-app/estancias";
 import {
-  avisoDeMedidas, centroDe, conRecorte, conRect, contorno, esquinaDe, esquinasLibres, estimarEscala, horizontal, ladoDe, mover, moverRecorte, recortar, rectInicial, tramo, verticeDe,
+  avisoDeMedidas, centroDe, conRecorte, conRect, contorno, esquinaDe, esquinasLibres, estimarEscala, horizontal, ladoDe, mover, moverRecorte, recortar, rectInicial, sinRecorte, tramo, verticeDe,
   type Escala, type Esquina, type Lado, type Medidas, type Pared, type Recorte, type Rect,
 } from "@/common-app/medidas";
 import { centradaEn, huecosDe, sobreRotulo, type Plano } from "@/common-app/planos";
@@ -20,9 +20,13 @@ const TIRADORES: [string, Lado[]][] = [
 const ESQUINA: Record<Esquina, string> = {
   "arriba-izquierda": "superior izquierda", "arriba-derecha": "superior derecha", "abajo-izquierda": "inferior izquierda", "abajo-derecha": "inferior derecha",
 };
-/** En píxeles: lo que debe medir un lado para que sus puntos de ajuste no se tapen entre sí, y para que quepa el «+». */
-const SITIO_TIRADOR = 48;
-const SITIO_MAS = 90;
+/** En píxeles: lo que deben medir los lados de un recorte para que sus puntos no se tapen entre sí ni con su «×», y la pared libre que pide un «+», solo o con otro enfrente. */
+const SITIO_TIRADOR = { corto: 48, largo: 72 };
+const SITIO_MAS = { solo: 52, dos: 64 };
+/** Con menos sitio, los botones de los rincones se acercan a las paredes. */
+const SITIO_HOLGADO = 90;
+/** Lo que debe medir un recorte para que su «×» quepa en el propio rincón. */
+const SITIO_QUITAR = 40;
 const CSS_LADO = { arriba: "top", derecha: "right", abajo: "bottom", izquierda: "left" } as const;
 const porCiento = (n: number) => `${n * 100}%`;
 const FLECHAS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -110,7 +114,8 @@ export function Marcador({ plano, estancia, medidas, referencia, editando, onEdi
   /** Puntos de una esquina que falta: sus dos lados y el vértice, que mueve ambos y se queda solo si es muy pequeña. */
   const tiradoresDe = (r: Recorte): { nombre: string; paredes: Pared[]; clase: string; sitio: CSSProperties }[] => {
     const [h, v]: [Pared, Pared] = [`${r.esquina}-h`, `${r.esquina}-v`];
-    const caben = enPantalla(r.ancho, "ancho") >= SITIO_TIRADOR && enPantalla(r.alto, "alto") >= SITIO_TIRADOR;
+    const lados = [enPantalla(r.ancho, "ancho"), enPantalla(r.alto, "alto")];
+    const caben = Math.min(...lados) >= SITIO_TIRADOR.corto && Math.max(...lados) >= SITIO_TIRADOR.largo;
     const lado = (p: Pared) => ({ paredes: [p], clase: ladoDe(p), sitio: { ...enMedio(p), [CSS_LADO[ladoDe(p)]]: `calc(${porCiento(tramo(p, recortes).fondo)} - 1.95rem)` } });
     const [x, y] = verticeDe(r);
     return [
@@ -118,10 +123,22 @@ export function Marcador({ plano, estancia, medidas, referencia, editando, onEdi
       { nombre: "vértice", paredes: [h, v], clase: `vertice ${r.esquina}`, sitio: { left: `calc(${porCiento(x)} - 1.1rem)`, top: `calc(${porCiento(y)} - 1.1rem)` } },
     ];
   };
+  const estrecha = !!rect && Math.min(enPantalla(1, "ancho"), enPantalla(1, "alto"), ...recortes.flatMap((r) => [enPantalla(1 - r.ancho, "ancho"), enPantalla(1 - r.alto, "alto")])) < SITIO_HOLGADO;
+  /** La «×» ocupa el rincón recortado, donde iría el «+»; si no cabe, se pone junto al vértice, por dentro. */
+  const sitioDeQuitar = (r: Recorte): { clase: string; style?: CSSProperties } => {
+    const menor = Math.min(enPantalla(r.ancho, "ancho"), enPantalla(r.alto, "alto"));
+    if (menor >= SITIO_QUITAR) return { clase: `${r.esquina.replace("-", " ")}${menor < SITIO_HOLGADO ? " cerca" : ""}` };
+    const [x, y] = verticeDe(r);
+    return { clase: `junto ${r.esquina}`, style: { left: porCiento(x), top: porCiento(y) } };
+  };
   /** Rincones completos con sitio para el «+». */
   const recortables = rect ? esquinasLibres(recortes).filter((e) => {
     const [lh, lv] = e.split("-") as [Lado, Lado];
-    return enPantalla(tramo(lh, recortes).largo, "ancho") >= SITIO_MAS && enPantalla(tramo(lv, recortes).largo, "alto") >= SITIO_MAS;
+    const cabe = (lado: Lado, eje: "ancho" | "alto") => {
+      const otroRecortado = recortes.some((r) => r.esquina.split("-").includes(lado));
+      return enPantalla(tramo(lado, recortes).largo, eje) >= (otroRecortado ? SITIO_MAS.solo : SITIO_MAS.dos);
+    };
+    return cabe(lh, "ancho") && cabe(lv, "alto");
   }) : [];
 
   function handleEmpezar() {
@@ -212,9 +229,17 @@ export function Marcador({ plano, estancia, medidas, referencia, editando, onEdi
                   aria-label={`Mover ${nombre} del recorte de la esquina ${ESQUINA[r.esquina]}`} {...tirador(paredes)}
                 />
               )))}
+              {editando && recortes.map((r) => ({ r, ...sitioDeQuitar(r) })).map(({ r, clase, style }) => (
+                <button
+                  key={r.esquina} type="button" className={`recortar quitar ${clase}`} aria-label={`Quitar recorte de la esquina ${ESQUINA[r.esquina]}`} title="Quitar este recorte"
+                  style={style} onClick={() => onCambio(sinRecorte(medidas, r.esquina))}
+                >
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg>
+                </button>
+              ))}
               {editando && recortables.map((e) => (
                 <button
-                  key={e} type="button" className={`recortar ${e.replace("-", " ")}`} aria-label={`Recortar esquina ${ESQUINA[e]}`} title="Recortar esta esquina"
+                  key={e} type="button" className={`recortar ${e.replace("-", " ")}${estrecha ? " cerca" : ""}`} aria-label={`Recortar esquina ${ESQUINA[e]}`} title="Recortar esta esquina"
                   onClick={() => onCambio(recortar(estancia, medidas, e, referencia))}
                 >
                   <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg>
@@ -231,7 +256,7 @@ export function Marcador({ plano, estancia, medidas, referencia, editando, onEdi
           />
         </div>
       </div>
-      {editando && <p className="nota">Lleva los lados a las paredes interiores. Con «+» recortas una esquina que falta. También puedes usar las flechas del teclado, y Mayúsculas para ir más deprisa.</p>}
+      {editando && <p className="nota">Lleva los lados a las paredes interiores. Con «+» recortas una esquina que falta y con «×» la recuperas. También puedes usar las flechas del teclado, y Mayúsculas para ir más deprisa.</p>}
       {quitados.length > 0 && !editando && (
         <p className="nota">
           {quitados.length > 1 ? `Has quitado ${quitados.length} puertas o ventanas.` : `Has quitado una ${quitados[0]!.tipo}.`}{" "}

@@ -1,0 +1,4 @@
+- [x] 1.1 Quitar la lista de «Medidas» y la lógica que solo usaba ella, con sus pruebas
+- [x] 1.2 «×» en cada esquina recortada y «+» en rincones más ajustados
+- [x] 1.3 Comprobar tipos, pruebas, compilación, specs y recorridos, también en móvil, y actualizar el README
+- [x] 1.4 Quitar las pestañas y reunir medidas e idea en una columna, sin scroll a 1366 × 650

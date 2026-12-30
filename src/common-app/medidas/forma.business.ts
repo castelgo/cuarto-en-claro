@@ -137,24 +137,7 @@ const poner = (recortes: Recorte[], r: Recorte): Recorte[] => {
 export const conRecorte = (m: Medidas, r: Recorte): Medidas => conRecortes(m, poner(m.recortes, r));
 export const sinRecorte = (m: Medidas, esquina: Esquina): Medidas => conRecortes(m, m.recortes.filter((r) => r.esquina !== esquina));
 
-/** Lleva una esquina que falta a otro rincón libre, en el mismo puesto de la lista. */
-export function cambiarEsquina(m: Medidas, de: Esquina, a: Esquina): Medidas {
-  const otras = m.recortes.filter((r) => r.esquina !== de);
-  if (otras.some((r) => r.esquina === a)) return m;
-  return conRecortes(m, m.recortes.map((r) => (r.esquina === de ? limitar({ ...r, esquina: a }, otras) : r)));
-}
-
 export const esquinasLibres = (recortes: Recorte[]): Esquina[] => ESQUINAS.filter((e) => !recortes.some((r) => r.esquina === e));
-
-/** El rincón libre más lejano del rótulo, que es donde más probable es que falte algo. */
-export function esquinaProbable({ posicion }: Estancia, { rect, recortes }: Medidas): Esquina | undefined {
-  const p = rect && posicion ? { x: (posicion.x - rect.x) / rect.ancho, y: (posicion.y - rect.y) / rect.alto } : { x: 1, y: 1 };
-  const lejos = (e: Esquina) => {
-    const [v, h] = ladosDe(e);
-    return Math.hypot(p.x - (h === "izquierda" ? 0 : 1), p.y - (v === "arriba" ? 0 : 1));
-  };
-  return esquinasLibres(recortes).sort((a, b) => lejos(b) - lejos(a))[0];
-}
 
 /** Recorta un rincón completo, con los m² que sobran si se conocen. */
 export function recortar(e: Estancia, m: Medidas, esquina: Esquina, referencia: Escala | null): Medidas {
@@ -221,17 +204,4 @@ export function escribirTamano(m: Medidas, t: Tamano | null, lado: "ancho" | "la
       return metros === undefined ? r : { ...r, [eje]: Math.min(metros / n, MAX_RECORTE) };
     })) : m.recortes,
   };
-}
-
-/** Escribe un lado de una esquina que falta. Si la escala depende de la superficie, cambia con él: se busca la parte que da esos metros. */
-export function escribirRecorte(e: Estancia, m: Medidas, referencia: Escala | null, esquina: Esquina, lado: "ancho" | "largo", metros: number): Medidas {
-  const eje = lado === "ancho" ? "ancho" : "alto";
-  let { recortes } = m;
-  for (let i = 0; i < 40; i++) {
-    const total = medir(e, { ...m, recortes }, referencia)?.[lado];
-    const actual = recortes.find((r) => r.esquina === esquina);
-    if (!total || !actual) return m;
-    recortes = poner(recortes, { ...actual, [eje]: metros / total });
-  }
-  return conRecortes(m, recortes);
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Estancia } from "@/common-app/estancias";
 import {
-  avisoDeMedidas, conCotas, cambiarEsquina, conCotasNuevas, conRecorte, conRect, contorno, corregidas, escalaDeReferencia, escribirRecorte, esquinaProbable, esquinasLibres,
+  avisoDeMedidas, conCotas, conCotasNuevas, conRecorte, conRect, contorno, corregidas, escalaDeReferencia, esquinasLibres,
   escribirTamano, estimarEscala, formaDe, formatoTamano, medir, mover, moverRecorte, recortar, sinRecorte, superficieDe, rectInicial, SIN_MEDIDAS, centroDe, zonaDe, type Escala, type Medidas, type Recorte, type Rect,
 } from "./index";
 
@@ -156,16 +156,10 @@ describe("estancias en L", () => {
     let m = escribirTamano(enL, medir(salon, enL, ref), "ancho", null);
     for (const n of [1, 8]) m = escribirTamano(m, medir(salon, m, ref), "ancho", n);
     expect(m.recortes[0]!.ancho * 8).toBeCloseTo(1);
-    for (const r of [ref, null]) {
-      const e = escribirRecorte(salon, enL, r, "arriba-izquierda", "ancho", 1.5);
-      expect(e.recortes[0]!.ancho * medir(salon, e, r)!.ancho).toBeCloseTo(1.5);
-    }
   });
 
-  it("recorta el rincón más lejano del rótulo con los m² que sobran", () => {
+  it("recorta un rincón con los m² que sobran", () => {
     const base = con(400, 400);
-    expect(esquinaProbable({ ...salon, posicion: { x: 300, y: 350 } }, base)).toBe("arriba-izquierda");
-    expect(esquinaProbable({ ...salon, posicion: { x: 300, y: 350 } }, enL)).toBe("arriba-derecha");
     const l = recortar(salon, base, "arriba-derecha", ref);
     expect([formaDe(l), l.recortes[0]!.esquina]).toEqual(["recortada", "arriba-derecha"]);
     expect(superficieDe(medir(salon, l, ref)!)).toBeCloseTo(14);
@@ -203,14 +197,11 @@ describe("varias esquinas", () => {
     expect(parte(conRecorte(dos, { esquina: "arriba-derecha", ancho: 0.7, alto: 0.3 }), "arriba-derecha")).toEqual({ esquina: "arriba-derecha", ancho: 0.7, alto: 0.3 });
   });
 
-  it("añade, cambia de rincón y quita sin tocar las demás", () => {
+  it("añade y quita sin tocar las demás", () => {
     expect(esquinasLibres(dos.recortes)).toEqual(["arriba-derecha", "abajo-derecha"]);
-    expect(cambiarEsquina(dos, "arriba-izquierda", "arriba-derecha").recortes).toEqual([paso, { ...pilar, esquina: "arriba-derecha" }]);
-    expect(cambiarEsquina(dos, "arriba-izquierda", "abajo-izquierda")).toBe(dos);
     expect(sinRecorte(dos, "arriba-izquierda").recortes).toEqual([paso]);
-    let m = con(400, 400);
-    for (let i = 0; i < 4; i++) m = recortar(estancia(9, 14), m, esquinaProbable(estancia(9, 14), m)!, null);
-    expect([m.recortes.length, esquinaProbable(estancia(9, 14), m)]).toEqual([4, undefined]);
+    const m = esquinasLibres([]).reduce((l, e) => recortar(estancia(9, 14), l, e, null), con(400, 400));
+    expect([m.recortes.length, esquinasLibres(m.recortes)]).toEqual([4, []]);
   });
 
   it("distingue lo corregido de lo propuesto por el plano", () => {
