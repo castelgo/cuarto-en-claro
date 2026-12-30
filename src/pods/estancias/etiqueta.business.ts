@@ -1,25 +1,11 @@
 /** Caja en píxeles, desde la esquina superior izquierda. */
-export interface Caja { x: number; y: number; ancho: number; alto: number }
+interface Caja { x: number; y: number; ancho: number; alto: number }
 
-const HUECO = 6; // entre la etiqueta y su popup
-const BORDE = 8; // hasta el borde de la ventana
 const SEPARACION = 3; // entre etiquetas
 const entre = (n: number, min: number, max: number) => Math.max(min, Math.min(n, max));
 
 /** Etiqueta con los límites laterales de su estancia, si se conocen. */
 export interface CajaEtiqueta extends Caja { desde?: number; hasta?: number }
-
-/** Esquina del popup: debajo de su etiqueta o, si no cabe, encima. Nunca se sale de la ventana. */
-export function situar(etiqueta: Caja, popup: { ancho: number; alto: number }, ventana: { ancho: number; alto: number }) {
-  const libre = ventana.ancho - popup.ancho;
-  // En el móvil ocupa casi todo el ancho: centrado, para que quede alineado con la página.
-  const x = libre < popup.ancho / 4 ? libre / 2 : entre(etiqueta.x + etiqueta.ancho / 2 - popup.ancho / 2, BORDE, libre - BORDE);
-  const debajo = etiqueta.y + etiqueta.alto + HUECO;
-  const encima = etiqueta.y - HUECO - popup.alto;
-  if (debajo + popup.alto <= ventana.alto - BORDE) return { x, y: debajo };
-  if (encima >= BORDE) return { x, y: encima };
-  return { x, y: entre(debajo, BORDE, Math.max(BORDE, ventana.alto - popup.alto - BORDE)) };
-}
 
 /**
  * Lo que hay que mover cada etiqueta para que quede dentro de su estancia y del plano, y no pise a otra.

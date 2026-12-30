@@ -1,9 +1,7 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
 import { resumir, type Encargo } from "@/common-app/encargos";
 import type { Estancia } from "@/common-app/estancias";
 import type { Falta } from "../estancias.vm";
-import { situar } from "../popup.business";
-import "./popup-estancia.styles.css";
+import "./formulario-estancia.styles.css";
 
 const FALTA: Record<Falta["dato"], string> = {
   nombre: "Ponle un nombre para poder diseñarla.",
@@ -20,37 +18,12 @@ export interface DatosEstancia {
   onDisenar: () => void;
 }
 
-/** Datos de una estancia, para verlos y corregirlos. Se coloca junto a la etiqueta que lo precede. */
-export function PopupEstancia({ idDatos, estancia, tamano, encargo, falta, onEditar, onQuitar, onDisenar }: DatosEstancia & { idDatos: string }) {
+/** Contenido del popup: los datos de una estancia, para verlos y corregirlos. */
+export function FormularioEstancia({ idDatos, estancia, tamano, encargo, falta, onEditar, onQuitar, onDisenar }: DatosEstancia & { idDatos: string }) {
   const { nombre, rotulo, superficie } = estancia;
-  const popup = useRef<HTMLDivElement>(null);
-
-  function colocar() {
-    const p = popup.current!;
-    const origen = p.parentElement!.getBoundingClientRect();
-    const e = p.parentElement!.querySelector(".etiqueta")!.getBoundingClientRect();
-    const { x, y } = situar(
-      { x: e.x, y: e.y, ancho: e.width, alto: e.height }, { ancho: p.offsetWidth, alto: p.offsetHeight },
-      { ancho: document.documentElement.clientWidth, alto: window.innerHeight },
-    );
-    p.style.left = `${x - origen.x}px`;
-    p.style.top = `${y - origen.y}px`;
-  }
-
-  // Una estancia recién añadida puede quedar fuera de la vista.
-  useLayoutEffect(() => {
-    const etiqueta = popup.current!.parentElement!.querySelector(".etiqueta")!;
-    const { top, bottom } = etiqueta.getBoundingClientRect();
-    if (top < 0 || bottom > window.innerHeight) etiqueta.scrollIntoView({ block: "center" });
-  }, []);
-  useLayoutEffect(colocar);
-  useEffect(() => {
-    window.addEventListener("resize", colocar);
-    return () => window.removeEventListener("resize", colocar);
-  }, []);
 
   return (
-    <div ref={popup} className="popup" role="group" aria-label={`Datos de ${nombre || "la estancia sin nombre"}`}>
+    <>
       <input className="nombre" aria-label="Nombre" placeholder="Nombre" value={nombre} onChange={(v) => onEditar({ nombre: v.target.value })} />
       <span className="cifra">
         <input
@@ -65,10 +38,10 @@ export function PopupEstancia({ idDatos, estancia, tamano, encargo, falta, onEdi
         {encargo && <small className="resumen">{resumir(encargo)}</small>}
       </div>
       {falta && <p className="aviso" role="alert">{FALTA[falta]}</p>}
-      <div className="acciones-popup">
+      <div className="acciones-estancia">
         <button type="button" className="boton" onClick={onDisenar}>Diseñar</button>
         <button type="button" className="boton claro" onClick={onQuitar}>Quitar</button>
       </div>
-    </div>
+    </>
   );
 }

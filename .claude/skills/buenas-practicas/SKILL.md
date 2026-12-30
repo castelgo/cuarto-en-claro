@@ -48,6 +48,13 @@ Excepciones a la guía:
 - No se usan `alert`, `confirm` ni `prompt`. Para confirmar, `useConfirmar` de `@/core/confirmacion`, con un botón que nombre la acción.
 - Solo se pide confirmación si se va a perder algo que no se puede recuperar.
 
+## Controles
+
+- Si basta un elemento HTML (`button`, `input`, `select`, casillas), se usa ese, con las clases de la app.
+- Lo que flota o tiene un comportamiento complejo (menús, pestañas, deslizadores) se hace con [Base UI](https://base-ui.com/), que no trae estilos.
+- Antes de crear uno, mira si ya existe en `common-app/components`: `Popup` (junto a un elemento, sin bloquear), `Modal` (bloquea la página) y `Confirmacion` (a través de `useConfirmar`).
+- Base UI solo se importa en los componentes genéricos de `common-app/components`. Los pods usan esos componentes y ponen el contenido.
+
 ## Estilos
 
 - Cada componente importa su `.styles.css`. En `core/theme` solo van las variables, los estilos base y las clases que usa toda la app (`.boton`, `.aviso`).

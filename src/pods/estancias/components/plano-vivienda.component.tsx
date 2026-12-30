@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import type { Rect } from "@/common-app/medidas";
 import type { Plano } from "@/common-app/planos";
-import { separar } from "../popup.business";
+import { separar } from "../etiqueta.business";
 import "@/common-app/components/plano.styles.css";
 
 /** La zona visible del plano, con las etiquetas de las estancias encima. */

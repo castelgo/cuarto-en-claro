@@ -1,6 +1,0 @@
-.confirmacion { width: min(32rem, calc(100vw - 2.5rem)); padding: 0; border: 0; background: var(--cal); color: var(--tinta); }
-.confirmacion::backdrop { background: color-mix(in srgb, var(--tinta) 80%, transparent); }
-.confirmacion form { padding: clamp(1.5rem, 5vw, 2.5rem); }
-.confirmacion h2 { font-size: clamp(2rem, 5vw, 2.6rem); }
-.confirmacion p { margin-top: 1rem; }
-.respuestas { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.6rem 1.8rem; margin-top: 2rem; }

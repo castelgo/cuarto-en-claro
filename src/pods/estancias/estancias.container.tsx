@@ -41,7 +41,10 @@ export function EstanciasContainer() {
 
   function abrirEn(id: number, campo: Falta["dato"]) {
     popup.abrir(id);
-    requestAnimationFrame(() => buscar(id, `.${campo}`)?.focus());
+    requestAnimationFrame(() => {
+      buscar(id, ".etiqueta")?.scrollIntoView({ block: "nearest" });
+      buscar(id, `.${campo}`)?.focus({ preventScroll: true });
+    });
   }
 
   function handleDisenar(e: Estancia) {
